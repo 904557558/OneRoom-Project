@@ -1,0 +1,63 @@
+{
+  "name": "yijianwu",
+  "version": "1.0.0",
+  "description": "一间屋 - 3D 生活沙盘",
+  "main": "main.js",
+  "author": "Wu",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron-builder --dir",
+    "dist": "electron-builder --win && node _build_modeler.js",
+    "dist:nsis": "electron-builder --win nsis",
+    "dist:portable": "electron-builder --win portable",
+    "dist:game": "electron-builder --win",
+    "dist:modeler": "node _build_modeler.js"
+  },
+  "build": {
+    "appId": "com.yijianwu.room",
+    "productName": "一间屋",
+    "copyright": "Copyright © 2026",
+    "npmRebuild": false,
+    "nodeGypRebuild": false,
+    "buildDependenciesFromSource": false,
+    "compression": "normal",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "mcp/**/*",
+      "game/**/*"
+    ],
+    "asarUnpack": [
+      "mcp/**/*"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false,
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "一间屋",
+      "language": "2052",
+      "useZip": true,
+      "differentialPackage": false
+    },
+    "portable": {
+      "artifactName": "一间屋-便携版-${version}.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "28.3.3",
+    "electron-builder": "24.13.3"
+  }
+}

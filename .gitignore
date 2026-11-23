@@ -1,0 +1,44 @@
+# ===== 一间屋 源文件版本管理 =====
+# 白名单：默认忽略一切，只放行明确列出的源文件。
+# git log / git diff 只显示真正代码改动，不被产物、截图、日志淹没。
+
+# 先忽略所有（含目录）
+/*
+
+# ---- 放行：核心源文件（根目录）----
+!/.gitignore
+!/_gen_room_full_v2.py
+!/_make_modeler.py
+!/_modeler_inject.js
+!/玩家操作说明.md
+!/AI接入说明书.md
+# 回归脚本：只跟踪当前在用的核心回归，历史一次性调试脚本忽略
+!/_check_game_framework.js
+!/_check_settings_fixture.js
+!/_check_fixture_highlight.js
+!/_check_rightcancel_brand.js
+!/_check_wall_merge.js
+!/_check_layout_clean.js
+!/_check_door_shadow.js
+!/_check_adaptive_quality.js
+
+# ---- 放行：Electron 工程目录及指定文件 ----
+!/yijianwu-desktop/
+/yijianwu-desktop/*
+!/yijianwu-desktop/main.js
+!/yijianwu-desktop/preload.js
+!/yijianwu-desktop/package.json
+!/yijianwu-desktop/_build_modeler.js
+!/yijianwu-desktop/_check_*.js
+
+# mcp 子目录（源文件）
+!/yijianwu-desktop/mcp/
+/yijianwu-desktop/mcp/*
+!/yijianwu-desktop/mcp/*.js
+
+# 建模台工程目录及指定文件
+!/yijianwu-desktop/modeler-app/
+/yijianwu-desktop/modeler-app/*
+!/yijianwu-desktop/modeler-app/main.js
+!/yijianwu-desktop/modeler-app/preload.js
+!/yijianwu-desktop/modeler-app/package.json

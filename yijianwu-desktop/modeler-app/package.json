@@ -1,0 +1,50 @@
+{
+  "name": "yijianwu-modeler",
+  "version": "1.0.0",
+  "description": "一间屋 - 房间建模调试台（开发用）",
+  "main": "main.js",
+  "author": "Wu",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.yijianwu.modeler",
+    "productName": "一间屋建模台",
+    "copyright": "Copyright © 2026",
+    "npmRebuild": false,
+    "nodeGypRebuild": false,
+    "buildDependenciesFromSource": false,
+    "compression": "normal",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "game/**/*"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false,
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": true,
+      "shortcutName": "一间屋建模台",
+      "language": "2052",
+      "useZip": true,
+      "differentialPackage": false
+    },
+    "portable": {
+      "artifactName": "一间屋建模台-便携版-${version}.exe"
+    }
+  }
+}
