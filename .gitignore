@@ -11,6 +11,7 @@
 !/_make_modeler.py
 !/_modeler_inject.js
 !/玩家操作说明.md
+!/版本管理说明.md
 !/AI接入说明书.md
 # 回归脚本：只跟踪当前在用的核心回归，历史一次性调试脚本忽略
 !/_check_game_framework.js
