@@ -2785,16 +2785,19 @@ var roomGrid2=new THREE.GridHelper(12,12,0x6fd6da,0x9fdfe0);
 roomGrid2.position.set(0,(SHELL_CFG.levelH||2.0)+0.12+0.035,0);
 roomGrid2.material.transparent=true;roomGrid2.material.opacity=0.42;
 roomGrid2.visible=false;room.add(roomGrid2);
-// 层高变化（读档/建造改层高）时同步二楼网格高度；两级网格显隐始终一致。
+// 层高变化（读档/建造改层高）时同步二楼网格高度，并按当前楼层重算显隐。
 function syncRoomGrid(){
   if(typeof roomGrid2==='undefined'||!roomGrid2)return;
   roomGrid2.position.y=(SHELL_CFG.levelH||2.0)+0.12+0.035;
+  setRoomGridVisible(!!gridShown&&(!!building||!!softEdit));
 }
-// 网格显隐统一入口：两层一起开/关
+// 网格显隐统一入口：只显示"当前编辑/查看楼层"对应的那一个网格。
+// 一楼时绝不显示二楼网格（二楼的一切都不该透出来），切到二楼才显示二楼网格。
 function setRoomGridVisible(on){
   on=!!on;
-  if(typeof roomGrid!=='undefined'&&roomGrid)roomGrid.visible=on;
-  if(typeof roomGrid2!=='undefined'&&roomGrid2)roomGrid2.visible=on;
+  var ef=(typeof building!=='undefined'&&building)?bmFloor:viewFloor;
+  if(typeof roomGrid!=='undefined'&&roomGrid)roomGrid.visible=on&&!ef;
+  if(typeof roomGrid2!=='undefined'&&roomGrid2)roomGrid2.visible=on&&!!ef;
 }
 function showEditCells(f){
   while(editGrid.children.length){var c=editGrid.children.pop();c.geometry.dispose();c.material.dispose();}
@@ -2925,6 +2928,7 @@ function setEditFloor(f){
   }
   if(document.getElementById('bmF0'))document.getElementById('bmF0').classList.toggle('on',f===0);
   if(document.getElementById('bmF1'))document.getElementById('bmF1').classList.toggle('on',f===1);
+  if(typeof syncRoomGrid==='function')syncRoomGrid();   // 网格跟随当前楼层，一楼不显示二楼网格
 }
 function updateEditSuiteUI(){
   var on=editSuiteActive();
@@ -3424,6 +3428,8 @@ function bmSetFloor(f){
     var want=f*(SHELL_CFG.levelH||2.0)+(f?0.12:0);
     floorYAnim={to:want,t0:performance.now()};
   }
+  // 网格只显示当前编辑楼层：一楼不显示二楼网格
+  if(typeof syncRoomGrid==='function')syncRoomGrid();
   bmHint(bmToolHint(bmTool)+'  【当前 '+(f?'2F 二楼':'1F 一楼')+'】');
 }
 function toggleBuild(){if(building)exitEditSuite();else switchEditTab('hard');}
@@ -3702,9 +3708,10 @@ function bmPreviewDrag(cell){
         else bmPrevWallCell(hit.seg,bmTool==='door'?0x7ee0a6:0x6ad0ff,hit.p||{x:wx,z:wz});  // 门绿/窗蓝，只亮命中一格
         return;
       }
-      if(bmTool==='door'||bmTool==='window')return;   // 空地不给预览，暗示"必须先有墙
+      // 拆墙/门/窗没抓到墙就完全不预览，绝不在地板上画高亮格
+      if(bmTool==='door'||bmTool==='window'||bmTool==='wallErase')return;
     }
-    bmPrevCell(cell.gx,cell.gz,(bmTool==='floorErase'||bmTool==='wallErase')?0xff9a86:undefined);return;
+    bmPrevCell(cell.gx,cell.gz,(bmTool==='floorErase')?0xff9a86:undefined);return;
   }
   var a=bmDrag,b=cell;
   if(bmTool==='wall'){
@@ -5281,6 +5288,7 @@ function toggleViewFloor(){
     floorYAnim={to:viewHeight(),t0:performance.now()};
   }
   updateFloorBtn();
+  if(typeof syncRoomGrid==='function')syncRoomGrid();   // 网格跟随视角楼层
   var where=viewFloor?'二楼':'一楼';
   showToast('⇅',(typeof building!=='undefined'&&building?'编辑层':'视角')+'切到'+where,
     (typeof building!=='undefined'&&building?'家具/墙将建在这一层':'人物仍在'+(curFloor?'二楼':'一楼')+'照常做事'),false);
