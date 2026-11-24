@@ -1556,9 +1556,8 @@ function buildShell(){
   var plank=[];for(var i=-3;i<=3;i+=0.5)plank.push(-2,0.008,i,2,0.008,i);
   var pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(plank,3));
   SHELL.add(new THREE.LineSegments(pg,new THREE.LineBasicMaterial({color:0x9c7442,transparent:true,opacity:0.22})));
-  var grid=[];for(var gx=-6;gx<=6;gx++)grid.push(gx,0.02,-3,gx,0.02,3);for(var gz=-3;gz<=3;gz++)grid.push(-6,0.02,gz,6,0.02,gz);
-  var ggeo=new THREE.BufferGeometry();ggeo.setAttribute('position',new THREE.Float32BufferAttribute(grid,3));
-  SHELL.add(new THREE.LineSegments(ggeo,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.085})));
+  // 地板网格线已移除：网格显隐全部交给 roomGrid / roomGrid2（H 键与网格按钮统一控制），
+  // 避免"未开网格却残留一层淡白网格印记"。
   mergeWallSegs(SHELL_CFG.walls).forEach(function(rawSeg){wallPiecesForOpenings(rawSeg,0).forEach(function(seg){var items=[];buildWallMesh(seg,items);regFadeWall(seg.x,seg.z,items,seg.k);});});
   // 门 / 窗：真正建模（门框+可开合门扇、窗框+玻璃），不再用橙色实心块填门洞
   (SHELL_CFG.openings||[]).forEach(function(op){
@@ -2716,6 +2715,8 @@ dom.addEventListener('mousedown',function(e){
       if(editing!==hover){unifiedSnapshot();enterEdit(hover);}
       beginFurnDrag(hover,e.clientX,e.clientY);return;
     }
+    // 点空白 = 取消当前家具选中（仍留在软装编辑态），然后照常转视角
+    if(editing){editing=null;showEditCells(null);dockEditUI(true);updateHud();updateEditSuiteUI();}
     drag=true;dom.classList.add('drag');return;
   }
   drag=true;dom.classList.add('drag');
@@ -2776,19 +2777,29 @@ var editing=null,pressing=false,downX=0,downY=0,
 var groundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitPt=new THREE.Vector3();
 var editGrid=new THREE.Group();room.add(editGrid);   // 编辑态占格高亮
 // UI7：全屋网格（编辑时显示，1 格 = 1 世界单位，与吸附对齐）
+// 一楼、二楼各一个独立网格，两层同时显示；不再随视角楼层升降而只显示一层。
 var roomGrid=new THREE.GridHelper(12,12,0x6fd6da,0x9fdfe0);
 roomGrid.position.set(0,0.035,0);roomGrid.material.transparent=true;roomGrid.material.opacity=0.42;
 roomGrid.visible=false;room.add(roomGrid);
-// 网格跟随当前编辑楼层升降：一楼贴一楼地板(0.035)，二楼贴二楼地板顶面(H+0.12+0.035)。
-// 之前网格永久固定在 y=0.035，切到二楼就被二楼楼板挡住看不到。
+var roomGrid2=new THREE.GridHelper(12,12,0x6fd6da,0x9fdfe0);
+roomGrid2.position.set(0,(SHELL_CFG.levelH||2.0)+0.12+0.035,0);
+roomGrid2.material.transparent=true;roomGrid2.material.opacity=0.42;
+roomGrid2.visible=false;room.add(roomGrid2);
+// 层高变化（读档/建造改层高）时同步二楼网格高度；两级网格显隐始终一致。
 function syncRoomGrid(){
-  if(typeof roomGrid==='undefined')return;
-  var ef=(typeof building!=='undefined'&&building)?bmFloor:viewFloor;
-  roomGrid.position.y=ef?((SHELL_CFG.levelH||2.0)+0.12+0.035):0.035;
+  if(typeof roomGrid2==='undefined'||!roomGrid2)return;
+  roomGrid2.position.y=(SHELL_CFG.levelH||2.0)+0.12+0.035;
+}
+// 网格显隐统一入口：两层一起开/关
+function setRoomGridVisible(on){
+  on=!!on;
+  if(typeof roomGrid!=='undefined'&&roomGrid)roomGrid.visible=on;
+  if(typeof roomGrid2!=='undefined'&&roomGrid2)roomGrid2.visible=on;
 }
 function showEditCells(f){
   while(editGrid.children.length){var c=editGrid.children.pop();c.geometry.dispose();c.material.dispose();}
-  roomGrid.visible=!!f&&!!gridShown;
+  // 网格显隐只看开关与编辑态，两层同时；不再依赖是否选中某件家具
+  setRoomGridVisible(!!gridShown&&(!!building||!!softEdit));
   if(!f)return;
   furnCells(f).forEach(function(c){
     var m=new THREE.Mesh(new THREE.PlaneGeometry(0.94,0.94),
@@ -2829,7 +2840,7 @@ function cycleGridSnap(){
 }
 function toggleRoomGrid(){
   gridShown=!gridShown;
-  if(typeof roomGrid!=='undefined')roomGrid.visible=!!gridShown&&(!!building||!!softEdit);
+  setRoomGridVisible(!!gridShown&&(!!building||!!softEdit));
   updateSnapUI();
   showToast('▦',gridShown?'网格已显示':'网格已隐藏','地板虚线，快捷键 H',false);
 }
@@ -3008,7 +3019,7 @@ function toggleLibCollapse(){
 function toggleLibPanel(on){
   if(!libPanelEl)return;
   if(typeof on!=='boolean')on=!libPanelEl.classList.contains('on');
-  if(on){renderLibPanel();var si=document.getElementById('libSearch');if(on&&!libCollapsed)setTimeout(function(){if(si)si.focus();},0);}
+  if(on){renderLibPanel();}   // 不自动聚焦搜索框：否则用 WASD 移动时字母会打进搜索框
   libPanelEl.classList.toggle('on',on);
 }
 var LIB_ICON={barstool:'🪑',diningChair:'🪑',storageBench:'🛋️',roundTable:'🍲',sideTable:'🍵',
@@ -3423,7 +3434,7 @@ function enterBuildCore(){
   building=true;
   var st=document.getElementById('stage');if(st)st.classList.add('buildmode');
   if(bmBoxEl)bmBoxEl.classList.add('on');
-  if(typeof roomGrid!=='undefined')roomGrid.visible=!!gridShown;
+  setRoomGridVisible(!!gridShown);
   updateSnapUI();
   bmRenderMats();
   var cv=document.getElementById('bmColor');if(cv)cv.value=shHex(bmColor);bmColorDraft=bmColor;
@@ -3437,7 +3448,7 @@ function stopBuildCore(){
   building=false;bmDrag=null;
   var st=document.getElementById('stage');if(st)st.classList.remove('buildmode');
   if(bmBoxEl)bmBoxEl.classList.remove('on');
-  if(typeof roomGrid!=='undefined')roomGrid.visible=false;
+  setRoomGridVisible(false);
   clearBmPreview();bmLastPrevKey='';
   if(typeof floorYAnim!=='undefined')floorYAnim={to:viewHeight(),t0:performance.now()};
   updateEditSuiteUI();autoSave();
@@ -4418,6 +4429,9 @@ var keys={};
 window.addEventListener('blur',function(){keys={};});
 window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
 window.addEventListener('keydown',function(e){
+  // 焦点在输入框/文本域时，按键交给输入框（移动/快捷键不响应），避免在搜索框里打字触发游戏动作
+  var at=e.target, tag=at&&at.tagName;
+  if(tag==='INPUT'||tag==='TEXTAREA'||(at&&at.isContentEditable))return;
   var kl=e.key.toLowerCase();keys[kl]=true;
   if((e.ctrlKey||e.metaKey)&&kl==='z'){e.preventDefault();unifiedUndo();return;}
   if((e.ctrlKey||e.metaKey)&&kl==='y'){e.preventDefault();unifiedRedo();return;}
