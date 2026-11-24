@@ -1274,7 +1274,12 @@ function updateFadeWalls(){
       if(!floor2)target=(fw.kind==='inner')?0.28:((proj>0)?0.10:1);
       else target=1;
     }
-    else if(fw.kind==='inner')target=editAll?0.06:((proj>-1.2)?0.10:0.28);
+    else if(fw.kind==='inner'){
+      // 内墙（含用户新建的墙）：常态下背向镜头的墙实体、只有挡住室内视线的近侧墙半透，
+      // 不再"永远半透明"。仅软装选中家具编辑时才整体淡出方便点选。
+      if(editAll)target=0.10;
+      else target=(proj>0.2)?0.12:1;
+    }
     else target=editAll?0.10:((proj>0)?0.10:1);
     fw.cur+=(target-fw.cur)*0.16;
     var tr=fw.cur<0.99;
@@ -1467,6 +1472,17 @@ function wallPiecesForOpenings(seg,floor){
   });
   return pieces;
 }
+// 墙体轮廓线：只取顶面/底面的水平边，去掉四条竖直棱。
+// 相邻墙段贴合时竖直棱会在接缝处叠成一条突兀竖条，让整面墙看着像"一段段拼的"。
+function wallOutlineGeo(w,h,d){
+  var x=w/2,z=d/2,y1=h/2,y0=-h/2,corners=[[x,z],[-x,z],[-x,-z],[x,-z]],pts=[];
+  for(var i=0;i<4;i++){
+    var a=corners[i],b=corners[(i+1)%4];
+    pts.push(a[0],y1,a[1], b[0],y1,b[1]);   // 顶面四边
+    pts.push(a[0],y0,a[1], b[0],y0,b[1]);   // 底面四边
+  }
+  var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));return g;
+}
 function buildWallMesh(seg,items){
   var horiz=seg.w>=seg.d, span=horiz?seg.w:seg.d, H=seg.h||2.0;
   var tc=SHELL_CFG.trim||0xc1965f, wc=SHELL_CFG.wainscot||0xb08a5e;
@@ -1478,10 +1494,13 @@ function buildWallMesh(seg,items){
     drawFence(seg,0,H,fb);
     return;
   }
-  // 全墙 / 半墙：实体墙 + 描边；半墙额外加一条压顶，视觉上区分
-  var m=new THREE.Mesh(new THREE.BoxGeometry(seg.w,H,seg.d),surfMat(SHELL_CFG.wall,false));
+  // 全墙 / 半墙：实体墙 + 水平轮廓（去掉竖直描边，相邻段不再叠出竖直接缝）；半墙额外加一条压顶
+  // 两端沿长轴各延长 0.06 让相邻段/拐角端面互相咬合，偷吃一点点门窗洞无所谓（门窗本就盖在上面）
+  var ov=0.06;
+  var rw=seg.w+(horiz?ov*2:0), rd=seg.d+(horiz?0:ov*2);
+  var m=new THREE.Mesh(new THREE.BoxGeometry(rw,H,rd),surfMat(SHELL_CFG.wall,false));
   m.position.set(seg.x,H/2,seg.z);SHELL.add(m);items.push(m);
-  var e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0xd8c9b4}));
+  var e=new THREE.LineSegments(wallOutlineGeo(rw,H,rd),new THREE.LineBasicMaterial({color:0xd8c9b4}));
   e.position.copy(m.position);SHELL.add(e);items.push(e);
   if(wt==='half'){
     if(horiz)items.push(addShellBox(seg.w,0.07,seg.d+0.05,tc,seg.x,H,seg.z));
@@ -2918,6 +2937,12 @@ function switchEditTab(tab){
     if(softEdit)exitEdit(true);
     if(!building)enterBuildCore();
   }else{
+    // 硬装二楼 → 软装时保持二楼视角：停硬装前把编辑楼层 bmFloor 同步到视角楼层 viewFloor，
+    // 否则 stopBuildCore() 按残留的 viewFloor=0 把镜头降回一楼。
+    if(building&&typeof bmFloor!=='undefined'){
+      viewFloor=bmFloor?1:0;
+      if(typeof updateFloorBtn==='function')updateFloorBtn();
+    }
     if(building)stopBuildCore();
     if(!softEdit)enterEdit(null);
   }
