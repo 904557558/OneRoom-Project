@@ -1206,11 +1206,13 @@ function buildUpper(){
       function fbox(w,h,d,x,y,z){var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),fm);b.position.set(x,y,z);b.castShadow=true;UPPER.add(b);items.push(b);}
       drawFence(seg,H,wh,fbox);   // 统一收口绘制，横杆不穿楼板
     }else{
+      // 端面沿长轴各延长 0.06，让相邻段/拐角几何咬合、严丝合缝（无描边）
+      var ov=0.06,rw=seg.w+(horiz?ov*2:0),rd=seg.d+(horiz?0:ov*2);
       var mt=meshSurf(SHELL_CFG.wall,false);
-      var m=new THREE.Mesh(new THREE.BoxGeometry(seg.w,wh,seg.d),mt);
+      var m=new THREE.Mesh(new THREE.BoxGeometry(rw,wh,rd),mt);
       m.position.set(seg.x,H+wh/2,seg.z);m.castShadow=true;UPPER.add(m);items.push(m);
       if(wt==='half'){
-        var cap=new THREE.Mesh(new THREE.BoxGeometry(seg.w+0.05,0.07,seg.d+0.05),flatMat(SHELL_CFG.trim||0xc1965f));
+        var cap=new THREE.Mesh(new THREE.BoxGeometry(rw+0.05,0.07,rd+0.05),flatMat(SHELL_CFG.trim||0xc1965f));
         cap.position.set(seg.x,H+wh,seg.z);UPPER.add(cap);items.push(cap);
       }
     }
@@ -1494,31 +1496,31 @@ function buildWallMesh(seg,items){
     drawFence(seg,0,H,fb);
     return;
   }
-  // 全墙 / 半墙：实体墙 + 水平轮廓（去掉竖直描边，相邻段不再叠出竖直接缝）；半墙额外加一条压顶
-  // 两端沿长轴各延长 0.06 让相邻段/拐角端面互相咬合，偷吃一点点门窗洞无所谓（门窗本就盖在上面）
+  // 全墙 / 半墙：纯实体墙，完全不画描边线。
+  // 之前每段墙都画 wallOutlineGeo 的顶面/底面轮廓，相邻段贴合时描边叠加、断头、墙角交汇成白线，
+  // 正是"一段段拼接"突兀感的根源。墙体靠 Lambert 明暗面 + 阴影 + 墙裙/踢脚装饰条体现体积即可。
+  // 两端沿长轴各延长 ov 让相邻段/拐角端面几何咬合；装饰条同步用延长尺寸，接缝处不断头。
   var ov=0.06;
   var rw=seg.w+(horiz?ov*2:0), rd=seg.d+(horiz?0:ov*2);
   var m=new THREE.Mesh(new THREE.BoxGeometry(rw,H,rd),surfMat(SHELL_CFG.wall,false));
   m.position.set(seg.x,H/2,seg.z);SHELL.add(m);items.push(m);
-  var e=new THREE.LineSegments(wallOutlineGeo(rw,H,rd),new THREE.LineBasicMaterial({color:0xd8c9b4}));
-  e.position.copy(m.position);SHELL.add(e);items.push(e);
   if(wt==='half'){
-    if(horiz)items.push(addShellBox(seg.w,0.07,seg.d+0.05,tc,seg.x,H,seg.z));
-    else items.push(addShellBox(seg.w+0.05,0.07,seg.d,tc,seg.x,H,seg.z));
+    if(horiz)items.push(addShellBox(rw,0.07,rd+0.05,tc,seg.x,H,seg.z));
+    else items.push(addShellBox(rw+0.05,0.07,rd,tc,seg.x,H,seg.z));
     return;
   }
   if(seg.k==='outer'){
     if(horiz){
-      items.push(addShellBox(seg.w,0.09,0.09,tc,seg.x,0.09,seg.z+0.10));
-      items.push(addShellBox(seg.w,0.06,0.06,tc,seg.x,H-0.08,seg.z+0.10));
-      items.push(addShellBox(seg.w,0.52,0.05,wc,seg.x,0.36,seg.z+0.09));
+      items.push(addShellBox(rw,0.09,0.09,tc,seg.x,0.09,seg.z+0.10));
+      items.push(addShellBox(rw,0.06,0.06,tc,seg.x,H-0.08,seg.z+0.10));
+      items.push(addShellBox(rw,0.52,0.05,wc,seg.x,0.36,seg.z+0.09));
     }else{
-      items.push(addShellBox(0.09,0.09,seg.d,tc,seg.x+0.10,0.09,seg.z));
-      items.push(addShellBox(0.05,0.52,seg.d,wc,seg.x+0.09,0.36,seg.z));
+      items.push(addShellBox(0.09,0.09,rd,tc,seg.x+0.10,0.09,seg.z));
+      items.push(addShellBox(0.05,0.52,rd,wc,seg.x+0.09,0.36,seg.z));
     }
   }else{
-    if(horiz)items.push(addShellBox(seg.w,0.52,0.06,wc,seg.x,0.36,seg.z));
-    else items.push(addShellBox(0.06,0.52,seg.d,wc,seg.x,0.36,seg.z));
+    if(horiz)items.push(addShellBox(rw,0.52,0.06,wc,seg.x,0.36,seg.z));
+    else items.push(addShellBox(0.06,0.52,rd,wc,seg.x,0.36,seg.z));
   }
 }
 function addShellBox(w,h,d,c,x,y,z){
