@@ -1198,26 +1198,16 @@ function buildUpper(){
   });
   // 栏杆：已移除自动生成（用户不需要，避免一楼隔墙上方凭空出现栏杆）
   // 二楼墙（独立于一楼墙段，建造模式在 2F 画的墙存这里）
-  mergeWallSegs(SHELL_CFG.upperWalls).forEach(function(rawSeg){
-   wallPiecesForOpenings(rawSeg,1).forEach(function(seg){
-    var wh=seg.h||H, wt=seg.wt||'full', horiz=seg.w>=seg.d, span=horiz?seg.w:seg.d, items=[];
-    if(wt==='fence'){
-      var fm=new THREE.MeshLambertMaterial({color:new THREE.Color(0x9c7442)});
-      function fbox(w,h,d,x,y,z){var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),fm);b.position.set(x,y,z);b.castShadow=true;UPPER.add(b);items.push(b);}
-      drawFence(seg,H,wh,fbox);   // 统一收口绘制，横杆不穿楼板
-    }else{
-      // 端面沿长轴各延长 0.06，让相邻段/拐角几何咬合、严丝合缝（无描边）
-      var ov=0.06,rw=seg.w+(horiz?ov*2:0),rd=seg.d+(horiz?0:ov*2);
-      var mt=meshSurf(SHELL_CFG.wall,false);
-      var m=new THREE.Mesh(new THREE.BoxGeometry(rw,wh,rd),mt);
-      m.position.set(seg.x,H+wh/2,seg.z);m.castShadow=true;UPPER.add(m);items.push(m);
-      if(wt==='half'){
-        var cap=new THREE.Mesh(new THREE.BoxGeometry(rw+0.05,0.07,rd+0.05),flatMat(SHELL_CFG.trim||0xc1965f));
-        cap.position.set(seg.x,H+wh,seg.z);UPPER.add(cap);items.push(cap);
-      }
-    }
-    regFadeWall(seg.x,seg.z,items,seg.k,1);   // 二楼墙也按镜头方向淡化前方墙
-   });
+  // 二楼墙：实体墙按墙线几何融合成一体；栅栏因 y 基高特殊，保留原逐段绘制
+  var _uFence=(SHELL_CFG.upperWalls||[]).filter(function(s){return s.wt==='fence';});
+  var _uSolid=(SHELL_CFG.upperWalls||[]).filter(function(s){return s.wt!=='fence';});
+  buildFusedWalls(_uSolid,1,UPPER,H);
+  _uFence.forEach(function(seg){
+    var wh=seg.h||H,items=[];
+    var fm=new THREE.MeshLambertMaterial({color:new THREE.Color(0x9c7442)});
+    function fbox(w,h,d,x,y,z){var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),fm);b.position.set(x,y,z);b.castShadow=true;UPPER.add(b);items.push(b);}
+    drawFence(seg,H,wh,fbox);   // 统一收口绘制，横杆不穿楼板
+    regFadeWall(seg.x,seg.z,items,seg.k,1);
   });
   // 二楼门 / 窗：同样真正建模
   (SHELL_CFG.openings||[]).forEach(function(op){
@@ -1474,6 +1464,137 @@ function wallPiecesForOpenings(seg,floor){
   });
   return pieces;
 }
+// ===== 墙体几何融合：把同一墙线上相连/重叠的墙段真正合成一个几何体 =====
+// 用户一格格搭出来的墙、以及被门窗切开的墙段，识别为同一墙线后融合成单一 mesh，
+// 内部贴合端面不生成 —— 从几何层面"融为一体"，而非删描边的视觉伪装。
+// 数据层 SHELL_CFG.walls 完全不动（点选/拆除/存档照旧）。
+// boxes: [{a0,a1}] 沿长轴的区间；axis 长轴；y0/y1 高度；lo/hi 厚度方向范围
+function fuseWallBoxes(boxes,axis,y0,y1,lo,hi){
+  var pos=[],nor=[],uv=[],flip=(axis==='z');
+  function pt(a,y,t){return axis==='x'?[a,y,t]:[t,y,a];}
+  function quad(p0,p1,p2,p3,n){
+    var vs=flip?[p0,p3,p2,p0,p2,p1]:[p0,p1,p2,p0,p2,p3];
+    for(var i=0;i<6;i++){var v=vs[i];pos.push(v[0],v[1],v[2]);nor.push(n[0],n[1],n[2]);uv.push(v[0],v[1]);}
+  }
+  // 端点统计：同一坐标既有段左端又有段右端 => 内部贴合面，跳过不生成
+  var em={};
+  boxes.forEach(function(b){
+    var k0=b.a0.toFixed(3),k1=b.a1.toFixed(3);
+    if(!em[k0])em[k0]={L:0,R:0};
+    if(!em[k1])em[k1]={L:0,R:0};
+    em[k0].L++;em[k1].R++;
+  });
+  var nLo=axis==='x'?[0,0,-1]:[-1,0,0],nHi=axis==='x'?[0,0,1]:[1,0,0];
+  var nA0=axis==='x'?[-1,0,0]:[0,0,-1],nA1=axis==='x'?[1,0,0]:[0,0,1];
+  boxes.forEach(function(b){
+    var a0=b.a0,a1=b.a1;
+    // 顶面(+Y) / 底面(-Y)
+    quad(pt(a0,y1,lo),pt(a0,y1,hi),pt(a1,y1,hi),pt(a1,y1,lo),[0,1,0]);
+    quad(pt(a0,y0,lo),pt(a1,y0,lo),pt(a1,y0,hi),pt(a0,y0,hi),[0,-1,0]);
+    // 厚度方向两面
+    quad(pt(a0,y0,lo),pt(a0,y1,lo),pt(a1,y1,lo),pt(a1,y0,lo),nLo);
+    quad(pt(a0,y0,hi),pt(a1,y0,hi),pt(a1,y1,hi),pt(a0,y1,hi),nHi);
+    // 长轴两端面：只在真正外端/洞口边缘生成，内部贴合面跳过
+    if(!(em[a0.toFixed(3)].L>0&&em[a0.toFixed(3)].R>0))
+      quad(pt(a0,y0,lo),pt(a0,y0,hi),pt(a0,y1,hi),pt(a0,y1,lo),nA0);
+    if(!(em[a1.toFixed(3)].L>0&&em[a1.toFixed(3)].R>0))
+      quad(pt(a1,y0,hi),pt(a1,y0,lo),pt(a1,y1,lo),pt(a1,y1,hi),nA1);
+  });
+  var g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  return g;
+}
+// 按"墙线"分组：同方向、同共线坐标、同厚度、同类别、同类型、同高 → 一组。
+// 用户一格格搭出来的相邻墙、被门洞分开的两段，都会归到同一墙线 → 融合成一个 mesh。
+function groupWallLines(arr){
+  var out=[],EPS=0.22;
+  (arr||[]).forEach(function(s){
+    var horiz=(s.w>=s.d),line=horiz?s.z:s.x,thick=horiz?s.d:s.w;
+    var k=s.k||'inner',wt=s.wt||'full',h=s.h||2,hit=null;
+    // 容差匹配：用户逐格搭出来的墙常有微小坐标偏差，不能靠精确 key 分组，
+    // 否则同一墙线上差 0.05 的两段会被拆成两个 mesh，融合失效。
+    for(var i=0;i<out.length;i++){
+      var G=out[i];
+      if(G.horiz!==horiz)continue;
+      if(Math.abs(G.line-line)>EPS)continue;
+      if(Math.abs(G.thick-thick)>0.10)continue;
+      if(G.k!==k||G.wt!==wt)continue;
+      if(Math.abs(G.h-h)>0.05)continue;
+      hit=G;break;
+    }
+    if(!hit){hit={horiz:horiz,line:line,thick:thick,k:k,wt:wt,h:h,segs:[]};out.push(hit);}
+    hit.segs.push(s);
+  });
+  return out;
+}
+// 一条墙线(G.groupWallLines 输出) → 融合成一个 mesh
+function buildFusedWallLine(G,floor,parent,yBase){
+  var horiz=G.horiz,axis=horiz?'x':'z';
+  var line=G.line,thick=G.thick,H=G.h||2.0,wt=G.wt||'full';
+  var y0=yBase||0,y1=y0+H,lo=line-thick/2,hi=line+thick/2;
+  var items=[];
+  if(wt==='fence'){ G.segs.forEach(function(s){buildWallMesh(s,items);}); return items; } // 栅栏结构特殊，保留原绘制
+  // 每段先按门窗切开，再投影成区间；相邻/重叠区间(<=0.22)合并，门窗洞作为真实缺口保留
+  var ivs=[];
+  G.segs.forEach(function(s){
+    wallPiecesForOpenings(s,floor).forEach(function(p){
+      var a0=horiz?(p.x-p.w/2):(p.z-p.d/2),a1=horiz?(p.x+p.w/2):(p.z+p.d/2),hit=null;
+      for(var i=0;i<ivs.length;i++)if(Math.max(ivs[i][0],a0)-Math.min(ivs[i][1],a1)<=0.22){hit=ivs[i];break;}
+      if(hit){hit[0]=Math.min(hit[0],a0);hit[1]=Math.max(hit[1],a1);}
+      else ivs.push([a0,a1]);
+    });
+  });
+  var boxes=ivs.map(function(iv){return {a0:iv[0],a1:iv[1]};});
+  if(!boxes.length)return items;
+  var mat=yBase?meshSurf(SHELL_CFG.wall,false):surfMat(SHELL_CFG.wall,false);
+  var body=new THREE.Mesh(fuseWallBoxes(boxes,axis,y0,y1,lo,hi),mat);
+  body.castShadow=true;body.receiveShadow=true;parent.add(body);items.push(body);
+  // 装饰条：相邻区间合并成连续 run，逐 run 生成一条长装饰（踢脚/腰线同样一体，不在拼接处断头）
+  var runs=[];
+  boxes.slice().sort(function(a,b){return a.a0-b.a0;}).forEach(function(b){
+    var last=runs[runs.length-1];
+    if(last&&b.a0-last.a1<=0.22)last.a1=Math.max(last.a1,b.a1);
+    else runs.push({a0:b.a0,a1:b.a1});
+  });
+  var tc=SHELL_CFG.trim||0xc1965f,wc=SHELL_CFG.wainscot||0xb08a5e;
+  function deco(c,w,h,d,cx,cy,cz){
+    var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),flatMat(c));
+    m.position.set(cx,cy,cz);m.receiveShadow=true;parent.add(m);items.push(m);
+  }
+  runs.forEach(function(r){
+    var mid=(r.a0+r.a1)/2,len=r.a1-r.a0;
+    if(wt==='half'){
+      if(horiz)deco(tc,len,0.07,thick+0.05,mid,y1,line);
+      else deco(tc,thick+0.05,0.07,len,line,y1,mid);
+      return;
+    }
+    if(yBase)return;   // 二楼墙不带一楼踢脚/腰线装饰，保持原样
+    if(G.k==='outer'){
+      if(horiz){
+        deco(tc,len,0.09,0.09,mid,0.09,line+0.10);
+        deco(tc,len,0.06,0.06,mid,H-0.08,line+0.10);
+        deco(wc,len,0.52,0.05,mid,0.36,line+0.09);
+      }else{
+        deco(tc,0.09,0.09,len,line+0.10,0.09,mid);
+        deco(wc,0.05,0.52,len,line+0.09,0.36,mid);
+      }
+    }else{
+      if(horiz)deco(wc,len,0.52,0.06,mid,0.36,line);
+      else deco(wc,0.06,0.52,len,line,0.36,mid);
+    }
+  });
+  // 淡化代表点取整条墙线中心
+  var cx=0,cz=0;G.segs.forEach(function(s){cx+=s.x;cz+=s.z;});cx/=G.segs.length;cz/=G.segs.length;
+  if(floor===1)regFadeWall(cx,cz,items,G.k,1);
+  else regFadeWall(cx,cz,items,G.k);
+  return items;
+}
+// 融合入口：一批墙段 → 按墙线分组 → 每条墙线融合成一个 mesh
+function buildFusedWalls(arr,floor,parent,yBase){
+  groupWallLines(arr).forEach(function(G){buildFusedWallLine(G,floor,parent,yBase);});
+}
 // 墙体轮廓线：只取顶面/底面的水平边，去掉四条竖直棱。
 // 相邻墙段贴合时竖直棱会在接缝处叠成一条突兀竖条，让整面墙看着像"一段段拼的"。
 function wallOutlineGeo(w,h,d){
@@ -1560,7 +1681,7 @@ function buildShell(){
   SHELL.add(new THREE.LineSegments(pg,new THREE.LineBasicMaterial({color:0x9c7442,transparent:true,opacity:0.22})));
   // 地板网格线已移除：网格显隐全部交给 roomGrid / roomGrid2（H 键与网格按钮统一控制），
   // 避免"未开网格却残留一层淡白网格印记"。
-  mergeWallSegs(SHELL_CFG.walls).forEach(function(rawSeg){wallPiecesForOpenings(rawSeg,0).forEach(function(seg){var items=[];buildWallMesh(seg,items);regFadeWall(seg.x,seg.z,items,seg.k);});});
+  buildFusedWalls(SHELL_CFG.walls,0,SHELL,0);   // 同墙线相连墙段几何融合成一体（数据层不动）
   // 门 / 窗：真正建模（门框+可开合门扇、窗框+玻璃），不再用橙色实心块填门洞
   (SHELL_CFG.openings||[]).forEach(function(op){
     if(op.floor&&op.floor!==0)return;
