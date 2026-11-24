@@ -5554,7 +5554,7 @@ function pickNeed(){
   var keys=['thirst','hunger','energy','hygiene','mood'],low=null,now=Date.now();
   keys.forEach(function(k){
     if((needCool[k]||0)>now)return;
-    if(stats[k]<NEED_TH&&(!low||stats[k]<stats[low].v))low={k:k,v:stats[k]};
+    if(stats[k]<NEED_TH&&(!low||stats[k]<low.v))low={k:k,v:stats[k]};
   });
   if(!low)return null;
   needCool[low.k]=now+8000;   // 8 秒内不再因同一需求插队
