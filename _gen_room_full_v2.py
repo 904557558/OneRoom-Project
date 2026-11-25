@@ -348,27 +348,45 @@ details.miss[open] summary:after{transform:rotate(90deg)}
 .edit-actions button.lib:hover{background:#f0c381;border-color:#c98a3c;transform:translateY(-2px)}
 .edit-actions button.del{background:linear-gradient(160deg,#f6c9c2,#e8a49a);border-color:#d48379;color:#8a3b30}
 .edit-actions button.del:hover{background:#eaa79d;border-color:#c56e62;transform:translateY(-2px)}
-/* 家具库：附着在屏幕右缘的常驻操作框（与左侧工具箱对称，不再浮层弹出） */
-#libPanel{position:absolute;right:0;top:0;bottom:0;width:302px;z-index:20;
-  background:linear-gradient(180deg,rgba(255,251,243,.985),rgba(252,246,233,.985));
-  border-left:1px solid #e0cba4;border-radius:0;box-shadow:-8px 0 26px rgba(60,40,18,.18);
+/* 商城/仓库：软装态停靠在画面底部的横向面板（不挡顶部工具栏与场景上半部） */
+#libPanel{position:absolute;left:0;right:0;bottom:0;top:auto;height:38%;min-height:210px;max-height:300px;z-index:20;
+  background:linear-gradient(180deg,rgba(255,251,243,.97),rgba(250,242,228,.99));
+  border-top:1px solid #e0cba4;border-radius:16px 16px 0 0;box-shadow:0 -8px 26px rgba(60,40,18,.18);
   display:none;flex-direction:column;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
-  backdrop-filter:blur(8px);transition:width .2s ease}
+  backdrop-filter:blur(8px);transition:height .2s ease}
 #libPanel.on{display:flex}
 #libPanel::-webkit-scrollbar{width:7px}#libPanel::-webkit-scrollbar-thumb{background:#e0c9a3;border-radius:4px}
-#libPanel .lib-sticky{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#fff7e8 0%,#fffaf2 100%);margin:0;padding:10px 12px 8px;border-bottom:1px solid #ecdcbe;flex:none}
-/* 软装态：顶栏在家具库左侧的可用区居中，避免被右缘家具库盖住 */
-#stage.softmode #buildTop{left:calc(50% - 32px);width:540px;max-width:540px}
-/* 折叠成右侧竖条把手 */
-#libPanel.collapsed{width:46px;overflow:visible}
+#libPanel .lib-sticky{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#fff7e8 0%,#fffaf2 100%);margin:0;padding:8px 14px 7px;border-bottom:1px solid #ecdcbe;flex:none}
+/* 软装态：顶部工具栏在底部面板之上，正常居中即可 */
+#stage.softmode #buildTop{left:50%;transform:translateX(-50%);width:540px;max-width:540px}
+/* 折叠成底部窄条把手 */
+#libPanel.collapsed{height:42px;min-height:42px;max-height:42px;overflow:visible}
 #libPanel.collapsed .lib-count,#libPanel.collapsed .lib-tools,#libPanel.collapsed .lib-hint,
 #libPanel.collapsed #libSpecials,#libPanel.collapsed #libGrid{display:none!important}
-#libPanel.collapsed .lib-sticky{padding:12px 6px}
-#libPanel.collapsed .lib-head{flex-direction:column;gap:10px;margin:0}
-#libPanel.collapsed .lib-head h2,#libPanel.collapsed .lib-head button{display:none}
+#libPanel.collapsed .lib-sticky{padding:6px 12px;border-bottom:none}
+#libPanel.collapsed .lib-head{margin:0}
+#libPanel.collapsed .lib-head h2{display:none}
+#libPanel.collapsed .lib-head button,#libPanel.collapsed .lib-tabs{display:none}
 #libPanel.collapsed .lib-badge{cursor:pointer}
-#libPanel.collapsed:after{content:'家 具 库';position:absolute;top:64px;left:11px;font-size:12px;letter-spacing:3px;color:#8a5a2b;writing-mode:vertical-rl;font-weight:700}
-#libPanel .lib-grid{grid-template-columns:repeat(2,1fr);gap:8px;padding:8px 10px 14px}
+#libPanel.collapsed:after{content:'商 城 / 仓 库';position:absolute;right:16px;top:12px;font-size:12px;letter-spacing:3px;color:#8a5a2b;font-weight:700}
+#libPanel .lib-grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px;padding:8px 12px 14px}
+/* 商城/仓库切换 tab */
+#libPanel .lib-tabs{display:flex;gap:6px;margin-left:10px}
+#libPanel .lib-tab{font-size:11px;color:#9a6a2f;background:#fff4e2;border:1px solid #e6c896;border-radius:9px;padding:5px 12px;cursor:pointer;transition:all .15s}
+#libPanel .lib-tab:hover{background:#f0d9ab}
+#libPanel .lib-tab.on{color:#fff;background:linear-gradient(160deg,#e8b26e,#d99a4b);border-color:#c98a3c;box-shadow:0 2px 6px rgba(201,138,60,.25)}
+/* 仓库条目横排 */
+#libPanel .wh-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;padding:10px 12px 16px}
+#libPanel .wh-item{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:11px;background:linear-gradient(160deg,#fffdf7,#fff9ef);border:1px solid #ecdfc6}
+#libPanel .wh-item .whi{font-size:20px}
+#libPanel .wh-item .whm{flex:1;min-width:0}
+#libPanel .wh-item .whn{font-size:12px;font-weight:700;color:#6b4218}
+#libPanel .wh-item .whp{font-size:10px;color:#a08460}
+#libPanel .wh-btns{display:flex;gap:5px}
+#libPanel .wh-btns button{font-size:10px;border-radius:8px;padding:5px 8px;cursor:pointer;border:1px solid #e6c896;background:#fff4e2;color:#9a6a2f;transition:all .15s}
+#libPanel .wh-btns button:hover{background:#e8b26e;color:#fff}
+#libPanel .wh-btns button.sell{border-color:#e0b0a0;background:#fff0eb;color:#a14c36}
+#libPanel .wh-btns button.sell:hover{background:#d9604b;color:#fff}
 #libPanel .lib-card{padding:8px 9px;border-radius:11px;background:linear-gradient(160deg,#fffdf7,#fff9ef)}
 #libPanel .lib-hint{display:block;font-size:10px;color:#a08460;line-height:1.5;margin:0}
 #libPanel .lib-head{display:flex;align-items:center;gap:9px;margin-bottom:10px}
@@ -394,6 +412,8 @@ details.miss[open] summary:after{transform:rotate(90deg)}
 .lib-card .lc-nm{font-size:12.5px;color:#6b4a24;font-weight:700;margin:0 0 3px}
 .lib-card .lc-ds{font-size:10px;color:#a08460;line-height:1.5;padding-right:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lib-card .lc-tag{position:absolute;top:9px;right:9px;font-size:9px;padding:2px 6px;border-radius:8px;background:#e6f6f9;color:#2f7a8c}
+.lib-card .lc-price{position:absolute;bottom:8px;right:9px;font-size:11px;font-weight:800;color:#c07a34}
+.lib-card .lc-ds{padding-right:34px}
 .lib-card.in .lc-tag{background:#e8e4d8;color:#9a8e78}
 /* ===== 硬装设计面板 ===== */
 #shellPanel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.96);z-index:21;width:min(640px,94vw);max-height:86vh;overflow:auto;background:#fffaf0;border:1px solid #e2cfac;border-radius:18px;padding:18px 20px;box-shadow:0 20px 55px rgba(60,40,18,.35);display:none;opacity:0;transition:all .18s}
@@ -625,6 +645,23 @@ body.wallpaper #wallExit{display:block}
 .set-chips button.on{background:#8fbe64;border-color:#659441;color:#fff;font-weight:600}
 /* toast 增强 */
 #toast{z-index:70}
+/* 购买确认弹窗：防误触乱花钱 */
+#buyConfirm{position:absolute;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(40,28,14,.42);backdrop-filter:blur(3px)}
+#buyConfirm.on{display:flex}
+#buyConfirm .bc-card{width:300px;background:linear-gradient(160deg,#fffdf7,#fff6e6);border:1px solid #dcb06a;border-radius:18px;padding:22px 24px 18px;text-align:center;box-shadow:0 18px 50px rgba(60,40,18,.4);animation:bcPop .22s ease-out}
+@keyframes bcPop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+#buyConfirm .bc-ic{font-size:42px;line-height:1;margin-bottom:8px}
+#buyConfirm .bc-title{font-size:13px;color:#9a6a2f;margin-bottom:3px}
+#buyConfirm .bc-name{font-size:18px;font-weight:700;color:#6b4218;margin-bottom:10px}
+#buyConfirm .bc-price{font-size:24px;font-weight:800;color:#c07a34;margin-bottom:4px}
+#buyConfirm .bc-bal{font-size:11px;color:#a08460;margin-bottom:18px}
+#buyConfirm .bc-btns{display:flex;gap:10px}
+#buyConfirm .bc-btns button{flex:1;padding:10px 0;border-radius:11px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s;border:1px solid #e0cfae}
+#buyConfirm .bc-cancel{background:#fff4e2;color:#8a6c4a}
+#buyConfirm .bc-cancel:hover{background:#e8dcc4}
+#buyConfirm .bc-ok{background:linear-gradient(160deg,#98c96f,#72a24c);color:#fff;border-color:#5e8a3c}
+#buyConfirm .bc-ok:hover{filter:brightness(1.08)}
+#buyConfirm .bc-ok:disabled{background:#d8d2c4;color:#a49b8a;border-color:#cdc5b6;cursor:not-allowed;filter:none}
 /* ===== 生活系统 ===== */
 #walletHud{position:absolute;right:14px;top:14px;z-index:7;display:flex;align-items:center;gap:4px;padding:7px 13px;border-radius:12px;background:linear-gradient(160deg,rgba(255,250,238,.95),rgba(246,232,208,.95));border:1px solid #e6d3ae;box-shadow:0 3px 12px rgba(140,100,45,.14);cursor:pointer;font-size:12px;color:#7a4d20;transition:transform .15s}
 #walletHud:hover{transform:translateY(-2px)}
@@ -734,12 +771,13 @@ body.wallpaper #walletHud,body.wallpaper #lifeView{display:none!important}
 <button class="done" onclick="exitEditSuite()" title="完成编辑">✓ 完成</button>
 </div>
 <div id="libPanel"><div class="lib-sticky">
-<div class="lib-head"><span class="lib-badge" onclick="toggleLibCollapse()" title="点这里收起/展开家具库">🪑</span><h2>家具库</h2><span class="lib-count" id="libCount">—</span><button onclick="toggleLibCollapse()" title="收起家具库">收起 ›</button></div>
-<div class="lib-tools"><input id="libSearch" type="text" placeholder="搜索家具 / 房间…" oninput="renderLibPanel()" autocomplete="off"></div>
-<div class="lib-hint">拖入放置 · 单击选位 · 双击自动摆 · ★ 收藏</div>
+<div class="lib-head"><span class="lib-badge" onclick="toggleLibCollapse()" title="点这里收起/展开">🛍</span><h2 id="libTitle">🛍 商城</h2><span class="lib-count" id="libCount">—</span><div class="lib-tabs"><button class="lib-tab on" data-lt="shop" onclick="switchLibTab('shop')">🛍 商城</button><button class="lib-tab" data-lt="store" onclick="switchLibTab('store')">📦 仓库</button></div><button onclick="toggleLibCollapse()" title="收起面板">收起 ⌄</button></div>
+<div class="lib-tools" id="libTools"><input id="libSearch" type="text" placeholder="搜索家具 / 房间…" oninput="renderLibPanel()" autocomplete="off"></div>
+<div class="lib-hint" id="libHint">点家具 → 确认购买 → 扣钱后选位置摆放 · ★ 收藏</div>
 </div>
 <div id="libSpecials"></div>
-<div class="lib-grid" id="libGrid"></div></div>
+<div class="lib-grid" id="libGrid"></div>
+<div class="wh-list" id="libWarehouse" style="display:none"></div></div>
 <!-- 硬装设计面板：地板 / 墙面 / 墙布局 / 楼梯二楼 -->
 <div id="shellPanel"><div class="lib-head"><h2>🏠 硬装设计</h2><button onclick="toggleShellPanel()">关闭 ×</button></div>
 <p class="lib-tip">改地板、墙面、墙体布局和楼梯二楼，点选即时预览，按右下角「✓ 应用」生效并可撤销。所有改动随存档保存。</p>
@@ -822,6 +860,7 @@ body.wallpaper #walletHud,body.wallpaper #lifeView{display:none!important}
   <button class="del" onclick="delCurrentFurn()" title="删除，快捷键 Del">🗑</button>
 </div>
 <div id="toast"><div class="ti" id="toasti"></div><div class="tt" id="toastt"></div><div class="tb" id="toastb"></div></div>
+<div id="buyConfirm"><div class="bc-card"><div class="bc-ic" id="bcIc">🪑</div><div class="bc-title">确认购买这件家具？</div><div class="bc-name" id="bcName">家具</div><div class="bc-price" id="bcPrice">¥0</div><div class="bc-bal" id="bcBal">钱包余额 ¥0</div><div class="bc-btns"><button class="bc-cancel" onclick="closeBuyConfirm()">取消</button><button class="bc-ok" id="bcOk" onclick="confirmBuyOk()">确认购买</button></div></div></div>
 <div id="hotbar">
 <div class="hb-group">
 <button class="hb" id="btnLife" onclick="toggleLife()" title="生活菜单：钱包 / 打工 / 外出 / 种植 / 厨房 / 仓库（Esc 设置）"><b>☰</b><span>生活</span></button>
@@ -1459,7 +1498,9 @@ function updateDoors(){
   doorAnimating=false;
   for(var i=0;i<doorLeaves.length;i++){
     var d=doorLeaves[i];
-    var near=(typeof curFloor!=='undefined'&&curFloor===d.floor)&&
+    // 大肥鱼外出时屋里没人：门全部关上，不因"隐藏人物残留的位置"还开着
+    var near=!(typeof outingAway==='function'&&outingAway())&&
+             (typeof curFloor!=='undefined'&&curFloor===d.floor)&&
              Math.hypot(spr.position.x-d.ox,spr.position.z-d.oz)<1.15;
     var target=near?(d.horiz?-1.35:1.35):0;
     // 静止时直接吸附到目标角，不再每帧产生亚像素抖动；只有真正接近过程才标记动画中
@@ -3149,7 +3190,7 @@ function updateEditSuiteUI(){
   updateSnapUI();
   if(on&&bmHintEl){
     if(building)bmHint(bmToolHint(bmTool)+'  【硬装 · '+(bmFloor?'2F':'1F')+'】');
-    else if(!editing)bmHint('软装编辑 · 点一件家具选中，或从右侧家具库拖一个进来 · Ctrl+Z 可撤销');
+    else if(!editing)bmHint('软装编辑 · 点家具选中，或从底部商城买新的 · Ctrl+Z 可撤销');
     else bmHint('软装编辑 · 拖动家具换位 / Q E 转向 / 方向键微调 / Ctrl+D 复制 / Del 删除');
   }
 }
@@ -3189,14 +3230,14 @@ function enterEdit(f){
   dockEditUI(true);
   if(!editReturnPos)editReturnPos={x:spr.position.x,z:spr.position.z};
   document.getElementById('prog').style.display='none';
-  if(typeof toggleLibPanel==='function')toggleLibPanel(true);   // 软装态：右缘家具库侧栏常驻展开
+  if(typeof toggleLibPanel==='function')toggleLibPanel(true);   // 软装态：底部商城/仓库面板常驻展开
   if(editing){
     setAct('✎ 软装编辑 · <span class="on">'+editing.name+'</span> · 拖动换位 / Q E 转向 · Ctrl+Z 撤销');
     log('编辑 '+editing.name+'：拖动换位 · R 旋转 · I 滴管复制 · Esc 完成');
     fxAtFurn(editing);
   }else{
-    setAct('✎ 软装编辑 · 选一件家具，或从右侧家具库拖一个进来 · Esc 完成');
-    log('进入软装编辑：点家具选中，或从家具库拖一个进来（改动即时生效，Ctrl+Z 撤销）','sys');
+    setAct('✎ 软装编辑 · 选一件家具，或从底部商城买一件 · Esc 完成');
+    log('进入软装编辑：点家具选中，或从底部商城买新的（确认后扣钱，Ctrl+Z 撤销）','sys');
   }
   return true;
 }
@@ -3225,12 +3266,45 @@ function toggleLibCollapse(){
   libPanelEl.classList.toggle('collapsed',libCollapsed);
   if(!libCollapsed)renderLibPanel();
 }
-// 常驻侧栏：进入软装态展开，退出收起（折叠状态单独记忆，不影响展开）
+// 底部常驻面板：进入软装态展开，退出收起（折叠状态单独记忆，不影响展开）
 function toggleLibPanel(on){
   if(!libPanelEl)return;
   if(typeof on!=='boolean')on=!libPanelEl.classList.contains('on');
-  if(on){renderLibPanel();}   // 不自动聚焦搜索框：否则用 WASD 移动时字母会打进搜索框
+  if(on){
+    if(libCollapsed){libCollapsed=false;libPanelEl.classList.remove('collapsed');}  // 展开时解除折叠，别让商城变成一条窄缝
+    renderLibPanel();
+  }   // 不自动聚焦搜索框：否则用 WASD 移动时字母会打进搜索框
   libPanelEl.classList.toggle('on',on);
+}
+// 商城 / 仓库 双 tab（软装态底部面板）
+var libTab='shop';
+function switchLibTab(t){
+  libTab=(t==='store')?'store':'shop';
+  document.querySelectorAll('#libPanel .lib-tab').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-lt')===libTab);});
+  var shopTools=document.getElementById('libTools'),hint=document.getElementById('libHint'),title=document.getElementById('libTitle');
+  var grid=document.getElementById('libGrid'),specials=document.getElementById('libSpecials'),wh=document.getElementById('libWarehouse');
+  if(shopTools)shopTools.style.display=libTab==='shop'?'':'none';
+  if(grid)grid.style.display=libTab==='shop'?'':'none';
+  if(specials)specials.style.display=libTab==='shop'?'':'none';
+  if(wh)wh.style.display=libTab==='store'?'':'none';
+  if(hint)hint.textContent=libTab==='shop'?'点家具 → 确认购买 → 扣钱后选位置摆放 · ★ 收藏':'仓库家具可免费取出摆放，或卖掉回血原价 ⅔';
+  if(title)title.textContent=libTab==='shop'?'🛍 商城':'📦 仓库';
+  var cnt=document.getElementById('libCount');
+  if(cnt&&libTab==='store')cnt.textContent=(LIFE&&LIFE.warehouse?LIFE.warehouse.length:0)+' 件';
+  renderLibPanel();
+}
+// 仓库列表（复用生活系统 LIFE.warehouse）
+function renderLibWarehouse(){
+  var wh=document.getElementById('libWarehouse');if(!wh)return;
+  if(typeof LIFE==='undefined'||!LIFE.warehouse||!LIFE.warehouse.length){
+    wh.innerHTML='<div class="lf-empty" style="grid-column:1/-1;padding:18px;color:#a08460;font-size:12px">仓库是空的 · 去商城买几件家具吧</div>';return;
+  }
+  var h='';
+  LIFE.warehouse.forEach(function(f,i){
+    h+='<div class="wh-item"><span class="whi">'+(f.ic||'🪑')+'</span><div class="whm"><div class="whn">'+f.n+'</div><div class="whp">买价 ¥'+f.price+'</div></div>'+
+       '<div class="wh-btns"><button onclick="placeFromWarehouse('+i+')">取出摆放</button><button class="sell" onclick="sellWarehouse('+i+')">卖 +¥'+Math.floor(f.price*2/3)+'</button></div></div>';
+  });
+  wh.innerHTML=h;
 }
 var LIB_ICON={barstool:'🪑',diningChair:'🪑',storageBench:'🛋️',roundTable:'🍲',sideTable:'🍵',
   showerSet:'🚿',floorLamp:'💡',pendantLight:'💡',washingMachine:'🧺',coatRack:'🧥'};
@@ -3263,11 +3337,11 @@ function toggleFav(id){
   saveLibPrefs();renderLibPanel();
 }
 function libDragStart(e,id){
-  pendingPlaceId=id;
+  pendingPlaceId=id;pendingPaid=false;   // 拖拽落地时才确认扣钱
   if(e&&e.dataTransfer){e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='copy';}
   if(!softEdit)enterEdit(null);
 }
-var pendingPlaceId=null,placeGhost=null,furnPickerMode=false;
+var pendingPlaceId=null,pendingPaid=false,placeGhost=null,furnPickerMode=false;
 var placePlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),placePt=new THREE.Vector3();
 // 放置预览复用单个网格：只改颜色/尺寸/位置，避免每次 mousemove 重建几何体与材质
 var _placeGeo=new THREE.PlaneGeometry(1,1),_placeMatOk=new THREE.MeshBasicMaterial({color:0x5fe08a,transparent:true,opacity:0.44,side:THREE.DoubleSide,depthWrite:false}),_placeMatNo=new THREE.MeshBasicMaterial({color:0xff6b5a,transparent:true,opacity:0.44,side:THREE.DoubleSide,depthWrite:false});
@@ -3302,10 +3376,43 @@ function updatePlaceGhost(cx,cy){
 function beginPlace(id){
   if(!LIB_BY_ID[id])return;
   if(!softEdit)enterEdit(null);
-  pendingPlaceId=id;
+  pendingPlaceId=id;pendingPaid=true;   // 单击路径已在 shopBeginPlace 里付过钱
   showToast('📍','放置「'+LIB_BY_ID[id].name+'」','移到屋里点一下：绿=可放，红=被占；Esc 取消',false);
 }
 function cancelPlace(){pendingPlaceId=null;clearPlaceGhost();showToast('✕','已取消放置','',false);}
+// ---- 购买确认：任何从商城拿家具的动作都要先确认扣钱，防误触乱花钱 ----
+var buyConfirmId=null,buyConfirmNext=null;
+function askBuyFurn(id,next){
+  var d=LIB_BY_ID[id];if(!d)return;
+  var pr=furnPrice(id),bal=(typeof LIFE!=='undefined'&&LIFE.wallet)?Math.floor(LIFE.wallet.coins):0;
+  buyConfirmId=id;buyConfirmNext=next||null;
+  var box=document.getElementById('buyConfirm');if(!box)return;
+  var ic=document.getElementById('bcIc'),nm=document.getElementById('bcName'),prEl=document.getElementById('bcPrice'),balEl=document.getElementById('bcBal'),ok=document.getElementById('bcOk');
+  if(ic)ic.textContent=LIB_ICON[id]||BASE_ICON[id]||'🪑';
+  if(nm)nm.textContent=d.name;
+  if(prEl)prEl.textContent='¥'+pr;
+  if(balEl)balEl.textContent='家钱包余额 ¥'+bal+(bal<pr?' · 不足':'');
+  if(ok){ok.disabled=bal<pr;ok.textContent=bal<pr?'余额不足':'确认购买';}
+  box.classList.add('on');
+}
+function closeBuyConfirm(){
+  var box=document.getElementById('buyConfirm');if(box)box.classList.remove('on');
+  buyConfirmId=null;buyConfirmNext=null;
+}
+function confirmBuyOk(){
+  var id=buyConfirmId,next=buyConfirmNext;if(!id)return;
+  var pr=furnPrice(id);
+  if(!(typeof spendSmart==='function'&&spendSmart(pr,'买家具·'+(LIB_BY_ID[id]?LIB_BY_ID[id].name:id)))){
+    showToast('💰','钱不够','先去打工或领零花钱',false);closeBuyConfirm();return;
+  }
+  closeBuyConfirm();
+  showToast('🛍','购买成功','−'+pr+' 元 · APP选择摆放位置',false);
+  if(typeof next==='function')next();
+}
+// 商城卡片点击：先确认购买，通过后再进入选位放置
+function shopBeginPlace(id){askBuyFurn(id,function(){beginPlace(id);});}
+// 商城双击：先确认购买，通过后直接自动摆放
+function shopQuickAdd(id){askBuyFurn(id,function(){libQuickAdd(id);});}
 function commitPlace(cx,cy){
   if(!pendingPlaceId)return;
   var cell=placeCellFromScreen(cx,cy);
@@ -3313,26 +3420,38 @@ function commitPlace(cx,cy){
     showToast('⛔','这里放不下','换个绿色格子，或 Esc 取消',false);return;
   }
   var id=pendingPlaceId;
+  // 拖拽路径尚未付款：先确认购买，回调里再真正落地
+  if(!pendingPaid){
+    askBuyFurn(id,function(){
+      if(!spendSmart(furnPrice(id),'买家具·'+(LIB_BY_ID[id]?LIB_BY_ID[id].name:id))){showToast('💰','钱不够','先去打工或领零花钱',false);return;}
+      pendingPaid=true;doCommitPlace(id,cell);
+    });
+    return;
+  }
+  doCommitPlace(id,cell);
+}
+function doCommitPlace(id,cell){
   unifiedSnapshot();
   var f=spawnLibFurn(id,[cell.gx,cell.gz],true,viewFloor);
-  pendingPlaceId=null;clearPlaceGhost();
+  pendingPlaceId=null;pendingPaid=false;clearPlaceGhost();
   if(f){recordRecent(id);enterEdit(f);
     if(typeof camAim!=='undefined')camAim={el:58,az:18,zoom:1.15,tx:f.x,ty:0.4,tz:f.z};
     fxAtFurn(f);showToast('🪑','已放置「'+f.name+'」','可拖动 / 旋转 / Ctrl+D 复制',false);}
 }
 function _libCard(id,name,icon,desc,tag,cls){
-  var fav=libPrefs.fav.indexOf(id)>=0;
+  var fav=libPrefs.fav.indexOf(id)>=0,pr=furnPrice(id);
   return '<div class="lib-card '+cls+'" draggable="true" data-id="'+id+'"'+
     ' ondragstart="libDragStart(event,\''+id+'\')"'+
-    ' onclick="beginPlace(\''+id+'\')" ondblclick="libQuickAdd(\''+id+'\')">'+
+    ' onclick="shopBeginPlace(\''+id+'\')">'+
     '<span class="lib-star" title="收藏 / 取消收藏" onclick="event.stopPropagation();toggleFav(\''+id+'\')">'+(fav?'★':'☆')+'</span>'+
-    '<span class="lc-tag">'+tag+'</span><div class="lc-ic">'+(icon||'◆')+'</div>'+
+    '<span class="lc-tag">'+tag+'</span><span class="lc-price">¥'+pr+'</span><div class="lc-ic">'+(icon||'◆')+'</div>'+
     '<div class="lc-nm">'+name+'</div><div class="lc-ds">'+(desc||'')+'</div></div>';
 }
 // 总览里不列这些重复项：茶几2=茶几、绿植2=绿植（同一款家具，想多摆直接重复加原型即可）
 var LIB_HIDE={table2:1,plant2:1};
 function renderLibPanel(){
   var grid=document.getElementById('libGrid');if(!grid)return;
+  if(typeof libTab!=='undefined'&&libTab==='store'){if(typeof renderLibWarehouse==='function')renderLibWarehouse();return;}
   var si=document.getElementById('libSearch'),q=si?si.value.trim().toLowerCase():'';
   function idsOf(rk){
     return Object.keys(LIB_BY_ID).filter(function(id){
@@ -4674,6 +4793,7 @@ window.addEventListener('keydown',function(e){
   if(kl==='p'){e.preventDefault();takeScreenshot();return;}
   if(e.key==='?'||(e.key==='/'&&e.shiftKey)){e.preventDefault();toggleHelp();return;}
   if(e.key==='Escape'){
+    if(document.getElementById('buyConfirm')&&document.getElementById('buyConfirm').classList.contains('on')){e.preventDefault();closeBuyConfirm();return;}
     if(pendingPlaceId){e.preventDefault();cancelPlace();return;}
     if(document.getElementById('helpView').classList.contains('on')){toggleHelp(false);return;}
     if(document.getElementById('achView')&&document.getElementById('achView').classList.contains('on')){toggleAch(false);return;}
@@ -6010,6 +6130,21 @@ function lifeTickJob(now){
 
 // ---- 外出（大肥鱼） ----
 var sellDraft={};
+// 大肥鱼真正出门：立刻中断屋内正在做的动作（走去冰箱/开门/持续活动），人不在家就不该留动作残影
+ function leaveHomeNow(){
+ if(typeof cancelLoop==='function'&&loopState)cancelLoop(true);
+ target=null;needChain=[];
+ anim.actSeg=null;anim.actFrames=0;anim.actFurn=null;anim.actSrc='ai';anim.actDemand=false;
+ // 立刻收起说话气泡/进度条/持续徽标，别留"还在屋里做事"的痕迹
+ var pg=document.getElementById('prog');if(pg)pg.style.display='none';
+ var badge=document.getElementById('loopBadge');if(badge)badge.classList.remove('on');
+ var bub=document.getElementById('sayBubble');if(bub){bub.classList.remove('on');bub.style.visibility='hidden';}
+ // 角色与影子立即隐藏；门扇强制回位（不靠逐帧收敛），屋里彻底没人
+ if(typeof spr!=='undefined'&&spr)spr.visible=false;
+ if(typeof sh!=='undefined'&&sh)sh.visible=false;
+ if(typeof doorLeaves!=='undefined')doorLeaves.forEach(function(d){d.ang=0;if(d.pivot)d.pivot.rotation.y=0;});
+ if(typeof updateDoors==='function')updateDoors();
+}
 function startOuting(id,sellItems){
  var o=LIFE.outing,def=null;PLACES.forEach(function(x){if(x.id===id)def=x;});if(!def)return;
  if(o.active){showToast('🎡','它已经出门了','等它回来',false);return;}
@@ -6030,6 +6165,7 @@ function startOuting(id,sellItems){
   o.active={id:id,n:def.n,start:now,end:now+def.h*LIFE_HOUR_MS,cost:cost};
   showToast('🎡','它出门了',def.n+' · 约 '+fmtDur(def.h*LIFE_HOUR_MS)+'回来',false);
  }
+ leaveHomeNow();
  log('出门去了：'+def.n,'out');lifeSave();renderLife();
 }
 // 外出中：大肥鱼不在屋里。统一判定，供角色显隐/自主日程/日志分流使用。
@@ -6137,6 +6273,17 @@ function orderTakeout(i){
 // ---- 仓库 / 家具库 ----
 function buyFurnToWarehouse(id){
  var d=LIB_BY_ID[id];if(!d)return;
+ // 统一走购买确认（防误触），确认扣钱后再进仓库
+ if(typeof askBuyFurn==='function'){
+   askBuyFurn(id,function(){
+     var pr=furnPrice(id);
+     if(!spendSmart(pr,'买家具·'+d.name)){showToast('💰','钱不够','先去打工',false);return;}
+     LIFE.warehouse.push({id:id,n:d.name,ic:(LIB_ICON[id]||'🪑'),price:pr});
+     showToast('📦','放进仓库',d.name+' · −'+pr+' 元',false);lifeSave();renderLife();
+     if(typeof renderLibWarehouse==='function')renderLibWarehouse();
+   });
+   return;
+ }
  var pr=furnPrice(id);
  if(!spendSmart(pr,'买家具·'+d.name)){showToast('💰','钱不够','先去打工',false);return;}
  LIFE.warehouse.push({id:id,n:d.name,ic:(LIB_ICON[id]||'🪑'),price:pr});
@@ -6147,12 +6294,14 @@ function sellWarehouse(i){
  var back=Math.floor(f.price*2/3);LIFE.warehouse.splice(i,1);
  earn('home',back,'卖家具·'+f.n);
  showToast('💰','卖掉了',f.n+' +'+back+' 元（原价 ⅔）',false);lifeSave();renderLife();
+ if(typeof renderLibWarehouse==='function')renderLibWarehouse();
 }
 function placeFromWarehouse(i){
  var f=LIFE.warehouse[i];if(!f)return;
  var placed=spawnLibFurn(f.id,null,true,viewFloor);
  if(!placed){showToast('📦','放不下','屋里暂时没空位',false);return;}
  LIFE.warehouse.splice(i,1);showToast('🪑','摆好了',f.n,false);lifeSave();renderLife();
+ if(typeof renderLibWarehouse==='function')renderLibWarehouse();
 }
 
 // ---- 面板 ----
