@@ -625,6 +625,81 @@ body.wallpaper #wallExit{display:block}
 .set-chips button.on{background:#8fbe64;border-color:#659441;color:#fff;font-weight:600}
 /* toast 增强 */
 #toast{z-index:70}
+/* ===== 生活系统 ===== */
+#walletHud{position:absolute;left:14px;top:114px;z-index:7;display:flex;align-items:center;gap:5px;padding:6px 13px;border-radius:12px;background:linear-gradient(160deg,rgba(255,250,238,.95),rgba(246,232,208,.95));border:1px solid #e6d3ae;box-shadow:0 3px 12px rgba(140,100,45,.14);cursor:pointer;font-size:12px;color:#7a4d20;transition:transform .15s}
+#walletHud:hover{transform:translateY(-2px)}
+#walletHud .wh-ic{font-size:15px}
+#walletHud .wh-lab{color:#a08a6a;font-size:11px}
+#walletHud b{font-size:16px;color:#b5761f;min-width:22px;text-align:right}
+#walletHud .wh-sep{width:1px;height:15px;background:#dcc6a2;margin:0 4px}
+#lifeView{position:absolute;inset:0;z-index:26;display:none;align-items:center;justify-content:center;background:rgba(50,34,18,.44);backdrop-filter:blur(5px)}
+#lifeView.on{display:flex}
+.lf-wrap{width:min(940px,94vw);height:min(680px,88vh);display:flex;flex-direction:column;background:linear-gradient(160deg,#fffaf0,#f7ecda);border:1px solid #e6d3ae;border-radius:20px;box-shadow:0 20px 60px rgba(60,40,20,.32);overflow:hidden}
+.lf-head{display:flex;align-items:center;justify-content:space-between;padding:15px 22px 12px;border-bottom:1px solid #e9d9ba;background:linear-gradient(160deg,#fff8e9,#f5e7cd)}
+.lf-head h2{margin:0;font-size:18px;color:#7a4d20;letter-spacing:.5px}
+.lf-head .lf-sub{font-size:11px;color:#a08a6a;margin-top:3px}
+.lf-close{border:none;background:#f0e2c8;color:#7a4d20;border-radius:9px;padding:7px 15px;cursor:pointer;font-size:13px;font-weight:600}
+.lf-close:hover{background:#e6d1a8}
+#lifeBody{display:flex;flex-direction:column;flex:1;min-height:0}
+.lf-tabs{display:flex;gap:6px;padding:11px 20px;flex-wrap:wrap;border-bottom:1px solid #e9d9ba;background:rgba(255,252,244,.6)}
+.lf-tab{border:1px solid transparent;background:transparent;color:#9a8262;padding:8px 15px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:500}
+.lf-tab:hover{background:#f5e8d0}
+.lf-tab.on{background:linear-gradient(160deg,#98c96f,#72a24c);color:#fff;box-shadow:0 3px 10px rgba(114,162,76,.3)}
+.lf-content{flex:1;overflow-y:auto;padding:16px 22px 24px}
+.lf-note{font-size:12px;line-height:1.85;color:#8a6f4c;background:rgba(255,250,238,.85);border:1px solid #eddcc0;border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.lf-note b{color:#8a5a2b}
+.lf-note.cool{background:#f3f0fb;border-color:#ddd4f0;color:#6d5b8a}
+.lf-note.result{background:#eef6e6;border-color:#d3e8c0;color:#5a7a3a}
+.lf-sechead{font-size:13px;font-weight:700;color:#8a5a2b;margin:18px 0 10px;padding-left:10px;border-left:3px solid #d9a441}
+.lf-cards{display:flex;gap:14px;flex-wrap:wrap}
+.lf-card{flex:1;min-width:220px;background:linear-gradient(160deg,#fff,#fbf3e4);border:1px solid #e6d3ae;border-radius:14px;padding:16px 18px;box-shadow:0 3px 12px rgba(140,100,45,.08)}
+.lf-card.pet{background:linear-gradient(160deg,#fff,#eef6e6);border-color:#cfe3b8}
+.lf-ct{font-size:12px;color:#a08a6a;margin-bottom:6px}
+.lf-big{font-size:30px;font-weight:700;color:#b5761f;line-height:1.1}
+.lf-card.pet .lf-big{color:#6f9a3a}
+.lf-sub{font-size:11px;color:#a08a6a;margin-top:6px}
+.lf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.lf-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 8px;background:linear-gradient(160deg,#fffdf8,#f7ecd8);border:1px solid #e6d3ae;border-radius:12px;cursor:pointer;transition:transform .12s,box-shadow .12s;color:#7a4d20}
+.lf-item:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 6px 16px rgba(140,100,45,.16);border-color:#d9a441}
+.lf-item:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.5)}
+.lf-item.money{border-color:#8fc49a;background:linear-gradient(160deg,#fff,#eef7e9)}
+.lf-item.drink{border-color:#a8d1b0;background:linear-gradient(160deg,#fff,#eef7e9)}
+.lf-item.lack{opacity:.5;cursor:not-allowed}
+.lf-ic{font-size:26px;line-height:1}
+.lf-nm{font-size:12px;font-weight:600;margin-top:3px}
+.lf-meta{font-size:10.5px;color:#a08a6a}
+.lf-fx{font-size:10px;color:#5f9a3a;margin-top:2px}
+.lf-progress{background:linear-gradient(160deg,#fff,#f7ecda);border:1px solid #e6d3ae;border-radius:12px;padding:13px 16px;margin-bottom:14px}
+.lf-pt{font-size:13px;font-weight:600;color:#7a4d20;margin-bottom:9px}
+.lf-bar{height:9px;border-radius:6px;background:#eadcc0;overflow:hidden}
+.lf-bar i{display:block;height:100%;background:linear-gradient(90deg,#98c96f,#72a24c);border-radius:6px;transition:width .5s}
+.lf-ledger{background:rgba(255,252,244,.7);border:1px solid #eddcc0;border-radius:10px;overflow:hidden}
+.lf-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 13px;border-bottom:1px dashed #eaddc4;font-size:12px;color:#6d5233}
+.lf-row:last-child{border-bottom:none}
+.lf-row .pos{color:#5f9a3a}
+.lf-row .neg{color:#d4703a}
+.lf-dim{color:#b09a78;font-size:11px}
+.lf-empty{padding:16px;text-align:center;color:#b09a78;font-size:12px}
+.lf-mini-btn{border:1px solid #dcc6a2;background:#fffaf0;color:#8a5a2b;border-radius:7px;padding:3px 10px;cursor:pointer;font-size:11px}
+.lf-mini-btn:hover{background:#f0e2c8}
+.lf-mini-btn.sell{border-color:#a8d1b0;color:#5f9a3a;background:#f2f8ec}
+.lf-primary{display:block;width:100%;margin-top:12px;padding:10px;border:none;border-radius:10px;background:linear-gradient(160deg,#98c96f,#72a24c);color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.lf-primary:hover{filter:brightness(1.06)}
+.lf-chips{display:flex;gap:8px;flex-wrap:wrap}
+.lf-chip{background:linear-gradient(160deg,#fff,#eef6e6);border:1px solid #cfe3b8;border-radius:20px;padding:5px 12px;font-size:12px;color:#5f7a3a}
+.lf-plotgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.lf-plot{background:linear-gradient(160deg,#fffdf8,#f3e6cd);border:1px solid #e0cba4;border-radius:12px;padding:11px;text-align:center}
+.lf-plot.dry{border-color:#e6b892;background:linear-gradient(160deg,#fff8f0,#f7e2cf)}
+.lf-plot.empty{opacity:.55;border-style:dashed}
+.lf-pic{font-size:30px;line-height:1.2}
+.lf-pl{font-size:11px;color:#8a6f4c;margin:4px 0 7px}
+.lf-mini{height:6px;border-radius:4px;background:#eadcc0;overflow:hidden}
+.lf-mini i{display:block;height:100%;background:linear-gradient(90deg,#98c96f,#72a24c)}
+.lf-btns{display:flex;gap:5px;justify-content:center;margin-top:8px}
+.lf-btns button{border:1px solid #dcc6a2;background:#fffaf0;border-radius:7px;width:30px;height:26px;cursor:pointer;font-size:13px}
+.lf-btns button:hover{background:#f0e2c8}
+body.wallpaper #walletHud,body.wallpaper #lifeView{display:none!important}
+
 </style></head><body>
 <div id="app"><div id="stage">
 <div id="wxFx"><canvas id="wxCv"></canvas></div>
@@ -754,8 +829,16 @@ body.wallpaper #wallExit{display:block}
 <button class="hb" id="btnDeco" onclick="toggleDeco()" title="装修 / 编辑布局"><b>✎</b><span>装修</span></button>
 <button class="hb" id="btnShell" onclick="toggleBuild()" title="建造模式 / 图形化设计房子"><b>🏗</b><span>建造</span></button>
 <button class="hb" id="btnDiary" onclick="showDiary()" title="查看日记"><b>▤</b><span>日记</span></button>
+<button class="hb" id="btnLife" onclick="toggleLife()" title="生活：钱包 / 打工 / 外出 / 种植 / 厨房 / 仓库"><b>💰</b><span>生活</span></button>
 </div>
 </div>
+
+<!-- 生活系统：钱包常驻HUD + 生活面板 -->
+<div id="walletHud" onclick="toggleLife(true)" title="点开生活面板"><span class="wh-ic">👛</span><span class="wh-lab">家</span><b>30</b><span class="wh-sep"></span><span class="wh-ic">🪙</span><span class="wh-lab">它</span><b>0</b></div>
+<div id="lifeView"><div class="lf-wrap">
+<div class="lf-head"><div><h2>🏡 生活 · 一间屋的日子</h2><div class="lf-sub">钱包 · 打工 · 外出 · 种植 · 厨房 · 仓库</div></div><button class="lf-close" onclick="toggleLife(false)">关闭 ×</button></div>
+<div id="lifeBody"></div>
+</div></div>
 <!-- 统一编辑态：软装时右下角只保留待机小人，保存/取消由撤销栈替代 -->
 <div id="editCorner">
 <div id="buddy"><canvas id="buddyCv" width="216" height="216"></canvas><div class="bt">🌙 编辑中 · 休息一下</div></div>
@@ -773,6 +856,7 @@ body.wallpaper #wallExit{display:block}
     <button class="set-nav-item" data-sp="ach" onclick="switchSetPage('ach')"><span class="ni">🏅</span>成就与统计</button>
     <button class="set-nav-item" data-sp="help" onclick="switchSetPage('help')"><span class="ni">❓</span>帮助与快捷键</button>
     <button class="set-nav-item" data-sp="sys" onclick="switchSetPage('sys')"><span class="ni">🕐</span>时间与 AI</button>
+    <button class="set-nav-item" data-sp="life" onclick="toggleSettings(false);toggleLife(true)"><span class="ni">🏡</span>生活 · 钱包/打工/种植</button>
   </div>
   <div class="set-nav-ft">时间始终实时 · 无暂停倍速<br>进度自动保存在本机</div>
 </aside>
@@ -4541,6 +4625,7 @@ function startGame(mode){
     }else{ try{loadGame(false);}catch(e){} }
   }catch(e){}
   // 兜底：进入后确保自主行为已启动（新玩家无存档 / 存档 autoOn=false 时也要开始过日子）
+  try{if(typeof claimDaily==='function')claimDaily();}catch(e){}
   try{if(!autoTimer){autoTimer=setInterval(function(){aiNext(false);},1500);log('自动播放已开启 · '+AI_SCRIPT.length+' 步日程','sys');updateAutoUI();}}catch(e){}
   if(v){v.classList.add('hide');setTimeout(function(){v.style.display='none';},520);}
 }
@@ -4580,6 +4665,7 @@ window.addEventListener('keydown',function(e){
     if(pendingPlaceId){e.preventDefault();cancelPlace();return;}
     if(document.getElementById('helpView').classList.contains('on')){toggleHelp(false);return;}
     if(document.getElementById('achView')&&document.getElementById('achView').classList.contains('on')){toggleAch(false);return;}
+    if(document.getElementById('lifeView')&&document.getElementById('lifeView').classList.contains('on')){toggleLife(false);return;}
     if(settingsEl.classList.contains('on')){toggleSettings(false);return;}
     if(panelEl.classList.contains('on')){togglePanel(false);return;}
     closeActMenu();closeRadial();
@@ -4749,7 +4835,7 @@ dom.addEventListener('click',function(e){
 // 日程循环：11 步过完一天，结算后自动进入下一天；五状态按真实时间缓慢流失，需求告急时插队自补
 var START={hunger:72,thirst:66,energy:78,mood:70,hygiene:75};
 // 衰减放慢到贴近真实生活：从满到告急要数小时挂机，角色自主生活来得及回补
-var WARN=25, DECAY={hunger:0.055,thirst:0.075,energy:0.045,mood:0.030,hygiene:0.022}; // 每秒流失，约为旧值 1/4
+var WARN=25, DECAY={hunger:0.00111,thirst:0.00333,energy:0.045,mood:0.030,hygiene:0.022}; // 饥饿15分钟−1、口渴5分钟−1 // 每秒流失，约为旧值 1/4
 var FLOOR={hunger:8,thirst:8,energy:12,mood:10,hygiene:10}; // 下限：陪伴游戏不让状态彻底归零，避免焦虑
 var PHASES=['清晨','上午','正午','午后','黄昏','夜','深夜'];
 var AI_SCRIPT=['fridge','sink','dining','sofa','stove','dining','toilet','washbasin','bed','tv','bed'];
@@ -5217,7 +5303,7 @@ function stamp(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d
 function saveGame(silent){
   try{
     var data={v:1,stats:stats,bag:bag,aiStep:aiStep,dayDone:dayDone,autoMode:autoMode,autoOn:!!autoTimer,
-      events:events.slice(-30),COUNTERS:COUNTERS,unlocked:unlocked,redHit:redHit,
+      events:events.slice(-30),COUNTERS:COUNTERS,unlocked:unlocked,redHit:redHit,life:LIFE,
       needCool:needCool,needChain:needChain,phaseOverride:phaseOverride,
       persona:persona,personaName:personaName,playMode:playMode,memMode:memMode,timeMode:timeMode,
       weatherIdx:weatherIdx,weatherMode:weatherMode,
@@ -5246,6 +5332,7 @@ function loadGame(byUser){
   if(!d||d.v!==1){if(byUser)log('没有找到可用存档','sys');return false;}
   try{
     stats=Object.assign({},START,d.stats||{});bag=(d.bag||[]).slice(0,5);
+    LIFE=mergeLife(d.life);if(typeof updateWalletHud==='function')updateWalletHud();
     aiStep=d.aiStep||0;dayDone=!!d.dayDone;autoMode=d.autoMode||'AUTONOMOUS';
     events=d.events||[];
     COUNTERS=Object.assign({days:0,cleanDays:0,cook:0,guests:0,meals:0},d.COUNTERS||{});
@@ -5699,6 +5786,7 @@ function resetDay(){
   anim.actSeg=null;anim.actFrames=0;anim.actFurn=null;anim.actSrc='ai';
   document.getElementById('prog').style.display='none';
   stats=Object.assign({},START);bag=[];aiStep=0;dayDone=false;events=[];decayAcc=0;lastDecayT=0;autoMode='AUTONOMOUS';needCool={};needChain=[];demandStreak=0;
+  LIFE=defaultLife();if(typeof updateWalletHud==='function')updateWalletHud();
   phaseOverride=-1;lastPhase=-2;closeActMenu();
   redHit=false;blackout=false;clearTimeout(blackoutTimer);
   spr.position.set(0.5,CHAR_H/2,0.5);sh.position.set(0.5,0.03,0.5);
@@ -5755,6 +5843,366 @@ updateAutoUI();
 
 var t0=performance.now(),frameCount=0;
 var _autoQualityDone=false;   // 弱机自适应：只评估一次，不覆盖玩家手动选择的画质
+// ===================== 生活系统 v1.0（钱包/打工/外出/种植/厨房/仓库）=====================
+// 时间基准：1 游戏小时 = 60 秒真实时间；全部用 Date.now() 绝对时间戳，关游戏也在走
+var LIFE_HOUR_MS = 60000;
+function dayId(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+
+var CROPS={
+ cabbage:{n:'小白菜',ic:'🥬',seed:3,h:24,y:2,price:5},
+ tomato:{n:'番茄',ic:'🍅',seed:8,h:24,y:3,price:9},
+ carrot:{n:'胡萝卜',ic:'🥕',seed:5,h:30,y:3,price:7},
+ corn:{n:'玉米',ic:'🌽',seed:12,h:30,y:2,price:18},
+ rice:{n:'水稻',ic:'🌾',seed:9,h:36,y:3,price:11},
+ strawberry:{n:'草莓',ic:'🍓',seed:15,h:48,y:3,price:14}
+};
+var JOBS=[
+ {id:'errand',n:'跑腿送件',ic:'🚴',h:1,pay:8},
+ {id:'store',n:'便利店值守',ic:'🏪',h:2.25,pay:18},
+ {id:'chef',n:'餐厅帮厨',ic:'🍜',h:3,pay:25},
+ {id:'warehouse',n:'仓库分拣',ic:'📦',h:4.5,pay:40},
+ {id:'clean',n:'上门保洁',ic:'🧹',h:5,pay:45},
+ {id:'writer',n:'兼职撰稿',ic:'✍️',h:6,pay:60}
+];
+function _ev(){return Array.prototype.slice.call(arguments);}
+var PLACES=[
+ {id:'cafe',n:'巷口咖啡厅',ic:'☕',cost:15,h:1,free:false,ev:_ev('窗台睡着一只橘猫，我看了很久','拿铁拉花是小熊，舍不得喝','隔壁桌讲故事，跟着笑了一路','被认错成店员，有点尴尬')},
+ {id:'movie',n:'看一场电影',ic:'🎬',cost:30,h:2,free:false,ev:_ev('关于深海的片子，久久没说话','前排爆米花桶掉了，全场都笑','太无聊，中途睡着了','散场下雨，在檐下等了好一会')},
+ {id:'river',n:'河边闲逛',ic:'🌳',cost:0,h:1.5,free:true,ev:_ev('捡到好看的鹅卵石，放进口袋','有人放风筝，挂树上了','河边坐很久，水声很吵但安心','突然下雨，一路跑回家')},
+ {id:'mall',n:'逛商场',ic:'🏬',cost:0,h:2,free:true,ev:_ev('试了一堆衣服，最后什么都没买','免费试吃排了好长的队',' fountain 边看人发呆','迷路了，绕了好久才出去')},
+ {id:'book',n:'旧书店',ic:'📚',cost:0,h:1.5,free:true,ev:_ev('翻到一本夹着旧车票的书','老板猫趴在书上睡觉','站着一连读了半本','想买，摸摸口袋又放回去了')},
+ {id:'park',n:'小游乐园',ic:'🎡',cost:35,h:3,free:false,ev:_ev('旋转木马转了一圈又一圈','棉花糖黏在了头发上','坐摩天轮，到最高点闭眼','和一个小朋友成了 briefly 朋友')},
+ {id:'beach',n:'去海边',ic:'🌊',cost:0,h:4,free:true,ev:_ev('捡了一口袋贝壳','看海发呆，忘了时间','浪花打湿了鞋，凉凉的','夕阳把海染成橘色，没说话')},
+ {id:'cat',n:'猫咖',ic:'🐱',cost:0,h:2,free:true,ev:_ev('被一群猫包围，不想走了','一只橘猫赖在腿上睡着了','想摸的那只高冷猫终于蹭了我','临走时店员送了张猫咪贴纸')},
+ {id:'market',n:'菜市场卖菜',ic:'🧺',cost:0,h:1.5,free:true,sell:true,ev:_ev('今天的菜很新鲜，卖得顺利','摊子前没什么人，剩下的带回来了','有个阿姨多夸了我两句','收摊时天已经黑了')}
+];
+var RECIPES=[
+ {id:'veg',n:'清炒小白菜',ic:'🥗',need:{cabbage:2},fx:{hunger:18},type:'dish'},
+ {id:'soup',n:'番茄蛋汤',ic:'🍲',need:{tomato:2},fx:{hunger:22,thirst:8},type:'dish'},
+ {id:'carrot',n:'胡萝卜丝',ic:'🥕',need:{carrot:2},fx:{hunger:16,mood:2},type:'dish'},
+ {id:'rice',n:'米饭',ic:'🍚',need:{rice:2},fx:{hunger:28},type:'dish'},
+ {id:'stew',n:'什锦杂烩',ic:'🥘',need:{carrot:1,corn:1,tomato:1},fx:{hunger:32,mood:4},type:'dish'},
+ {id:'cornjuice',n:'玉米汁',ic:'🌽',need:{corn:2},fx:{thirst:28,hunger:6},type:'drink'},
+ {id:'berryjuice',n:'草莓汁',ic:'🍓',need:{strawberry:3},fx:{thirst:30,hunger:5},type:'drink'}
+];
+var SNACK={cost:3,hunger:12};
+var FURN_PRICE={barstool:15,diningChair:18,storageBench:35,roundTable:60,sideTable:22,showerSet:45,floorLamp:30,pendantLight:55,washingMachine:70,coatRack:25,
+ fridge:80,stove:70,bed:90,table:40,chair:15,sofa:85,sink:35,dining:45,toilet:50,washbasin:40,mirror:25,computer:75,shelf:60,tv:70,cabinet:55,drawer:35,nightstand:25,plant:20,armchair:50};
+function furnPrice(id){return FURN_PRICE[id]||30;}
+
+function defaultLife(){return {
+ wallet:{coins:30,lastClaimDay:-1,todayEarn:0,todaySpend:0,ledger:[]},
+ pet:{coins:0,ledger:[],goal:{n:'看电影',target:30}},
+ job:{count:0,lastDay:-1,active:null,cooldownUntil:0},
+ outing:{active:null,lastResult:null,visits:{}},
+ farm:[null,null,null,null,null,null],
+ fridge:{},warehouse:[]
+};}
+function mergeLife(d){
+ var b=defaultLife();if(!d)return b;
+ ['wallet','pet','job','outing'].forEach(function(k){b[k]=Object.assign(b[k],d[k]||{});});
+ if(Array.isArray(d.farm))b.farm=d.farm;
+ if(d.fridge)b.fridge=d.fridge;
+ if(Array.isArray(d.warehouse))b.warehouse=d.warehouse;
+ return b;
+}
+var LIFE=defaultLife();
+function lifeSave(){try{autoSave();}catch(e){}}
+
+// ---- 钱包：双钱包 + 上线领钱 + 智能扣款 ----
+function lifeLog(w,n,r){var leg=(w==='home'?LIFE.wallet:LIFE.pet).ledger;leg.unshift({t:Date.now(),n:n,r:r});if(leg.length>50)leg.length=50;}
+function earn(w,n,r){var p=(w==='home'?LIFE.wallet:LIFE.pet);p.coins+=n;if(w==='home')LIFE.wallet.todayEarn+=n;lifeLog(w,n,r);updateWalletHud();return true;}
+function spend(w,n,r){var p=(w==='home'?LIFE.wallet:LIFE.pet);if(p.coins<n)return false;p.coins-=n;if(w==='home')LIFE.wallet.todaySpend+=n;lifeLog(w,-n,r);updateWalletHud();return true;}
+function spendSmart(n,r){
+ var need=n,h=0,p=0;
+ if(LIFE.wallet.coins>0){h=Math.min(LIFE.wallet.coins,need);need-=h;}
+ if(need>0&&LIFE.pet.coins>=need){p=need;need=0;}
+ if(need>0)return false;
+ if(h)spend('home',h,r);
+ if(p)spend('pet',p,r+'（小金库补差）');
+ return true;
+}
+function claimDaily(){
+ var day=dayId();
+ if(LIFE.wallet.lastClaimDay===day)return;
+ LIFE.wallet.lastClaimDay=day;LIFE.wallet.todayEarn=0;LIFE.wallet.todaySpend=0;
+ earn('home',10,'每日上线领取');
+ showToast('💰','今日零花钱到账','+10 元已进家钱包',false);
+ log('今日 10 元零花钱已到账','sys');
+}
+function updateWalletHud(){
+ var h=document.getElementById('walletHud');if(!h)return;
+ h.innerHTML='<span class="wh-ic">👛</span><span class="wh-lab">家</span><b>'+Math.floor(LIFE.wallet.coins)+'</b>'+
+  '<span class="wh-sep"></span><span class="wh-ic">🪙</span><span class="wh-lab">它</span><b>'+Math.floor(LIFE.pet.coins)+'</b>';
+}
+
+// ---- 打工（你） ----
+function lifeJobState(){var j=LIFE.job,day=dayId();if(j.lastDay!==day){j.count=0;j.lastDay=day;}return j;}
+function startJob(id){
+ var j=lifeJobState(),def=null;JOBS.forEach(function(x){if(x.id===id)def=x;});if(!def)return;
+ if(j.active){showToast('⏳','正在打工','先把手上这份做完',false);return;}
+ if(j.count>=3){showToast('📊','今天已满 3 次','明天再来吧',false);return;}
+ var now=Date.now();
+ if(now<j.cooldownUntil){showToast('😴','还在冷却','再休息 '+Math.ceil((j.cooldownUntil-now)/60000)+' 分钟',false);return;}
+ j.active={id:id,n:def.n,start:now,end:now+def.h*LIFE_HOUR_MS,pay:def.pay};
+ j.count++;
+ showToast('💼','出门打工了',def.n+' · 约 '+def.h+' 分钟回来',false);
+ log('你出门打工：'+def.n,'sys');lifeSave();renderLife();
+}
+function lifeTickJob(now){
+ var j=LIFE.job;
+ if(j.active&&now>=j.active.end){
+  var a=j.active;j.active=null;j.cooldownUntil=now+2*LIFE_HOUR_MS;
+  earn('home',a.pay,'打工·'+a.n);
+  showToast('💰','打工结算',a.n+' +'+a.pay+' 元 · 休息 2 分钟',false);
+  log('打工收入 +'+a.pay+' 元（'+a.n+'）','sys');
+  recordLife('今天的打工','去做了'+a.n+'，挣了 '+a.pay+' 元。','job',false,false);
+  lifeSave();renderLife();
+ }
+}
+
+// ---- 外出（大肥鱼） ----
+var sellDraft={};
+function startOuting(id,sellItems){
+ var o=LIFE.outing,def=null;PLACES.forEach(function(x){if(x.id===id)def=x;});if(!def)return;
+ if(o.active){showToast('🎡','它已经出门了','等它回来',false);return;}
+ var now=Date.now(),cost=0;
+ if(def.sell){
+  var carry={},total=0;
+  for(var k in sellItems){var qty=Math.min(sellItems[k],LIFE.fridge[k]||0);if(qty>0){carry[k]=qty;total+=qty;LIFE.fridge[k]-=qty;}}
+  if(!total){showToast('🧺','冰箱没菜可卖','先收获一些农作物',false);return;}
+  o.active={id:id,n:def.n,start:now,end:now+def.h*LIFE_HOUR_MS,cost:0,sell:carry};
+  showToast('🧺','托它去卖菜','带了 '+total+' 颗，卖多卖少看运气',false);
+ }else{
+  if(!def.free&&def.cost>0){
+   if(LIFE.pet.coins>=def.cost){cost=def.cost;spend('pet',cost,def.n+' 门票');}
+   else{showToast('🪙','小金库不够',def.n+' 要 '+def.cost+' 元，先攒攒',false);return;}
+  }else if(LIFE.pet.coins>0&&Math.random()<0.35){
+   cost=Math.min(LIFE.pet.coins,2+Math.floor(Math.random()*8));spend('pet',cost,def.n+' 零花');
+  }
+  o.active={id:id,n:def.n,start:now,end:now+def.h*LIFE_HOUR_MS,cost:cost};
+  showToast('🎡','它出门了',def.n+' · 约 '+def.h+' 分钟回来',false);
+ }
+ log('大肥鱼出门：'+def.n,'sys');lifeSave();renderLife();
+}
+function lifeTickOuting(now){
+ var o=LIFE.outing;if(!o.active||now<o.active.end)return;
+ var a=o.active;o.active=null;
+ var def=null;PLACES.forEach(function(x){if(x.id===a.id)def=x;});
+ var mood=6+Math.floor(Math.random()*14),result;
+ if(a.sell){
+  var got=0,sold={},left={};
+  for(var k in a.sell){
+   var qty=a.sell[k],n=Math.max(0,Math.min(qty,Math.floor(qty*(0.5+Math.random()*0.5))));
+   var c=CROPS[k];if(n>0){got+=n*c.price;sold[k]=n;}
+   var back=qty-n;if(back>0){LIFE.fridge[k]=(LIFE.fridge[k]||0)+back;left[k]=back;}
+  }
+  if(got>0)earn('pet',got,'卖菜收入');
+  result={n:a.n,kind:'sell',earn:got,sold:sold,left:left,mood:mood};
+  showToast('🧺','卖菜回来了','收入 +'+got+' 元进小金库',false);
+  recordLife('托它卖菜','带去的菜卖了 '+got+' 元，剩下的都带回来了。','outing',false,false);
+ }else{
+  var ev=def.ev[Math.floor(Math.random()*def.ev.length)];
+  clampStat('mood',stats.mood+mood);clampStat('energy',stats.energy-(4+Math.floor(Math.random()*5)));updateStats();
+  var trinket=0;if(Math.random()<0.4){trinket=2+Math.floor(Math.random()*6);earn('pet',trinket,'捡到小物件卖了');}
+  result={n:a.n,kind:'play',ev:ev,cost:a.cost,mood:mood,trinket:trinket};
+  showToast('🐟','它回来了',a.n+' · 心情 +'+mood,false);
+  recordLife('它去了'+a.n,'「'+ev+'」','outing',false,false);
+ }
+ o.visits[a.id]=(o.visits[a.id]||0)+1;o.lastResult=result;
+ pushEvent('🐟 外出归来',a.n+(result.earn?' · 卖菜 +'+result.earn+' 元':''),'sys');
+ lifeSave();renderLife();
+}
+function sellDraftAdj(k,d){var cur=sellDraft[k]||0,max=LIFE.fridge[k]||0;sellDraft[k]=Math.max(0,Math.min(max,cur+d));renderLife();}
+function doSellOuting(){startOuting('market',sellDraft);sellDraft={};}
+
+// ---- 种植（阳台 6 格） ----
+function plantSeed(i,crop){
+ if(LIFE.farm[i])return;
+ var c=CROPS[crop];if(!c)return;
+ if(!spendSmart(c.seed,'买'+c.n+'种子')){showToast('💰','钱不够','先去打工或领零花钱',false);return;}
+ LIFE.farm[i]={crop:crop,g:0,waterAt:0};
+ showToast('🌱','播种了',c.n+' · 约 '+c.h+' 分钟',false);lifeSave();renderLife();
+}
+function plantSeedOnNext(k){for(var i=0;i<6;i++){if(!LIFE.farm[i]){plantSeed(i,k);return;}}showToast('🌱','没有空地','先收获一些',false);}
+function waterPlot(i){var p=LIFE.farm[i];if(!p)return;p.waterAt=Date.now();showToast('💧','浇水了','浇过水的时段才生长',false);lifeSave();renderLife();}
+function fertPlot(i){var p=LIFE.farm[i];if(!p)return;if(!spendSmart(6,'施肥')){showToast('💰','钱不够','',false);return;}p.g+=8*LIFE_HOUR_MS;showToast('🌿','施肥了','加速 8 小时',false);lifeSave();renderLife();}
+function harvestPlot(i){
+ var p=LIFE.farm[i];if(!p)return;
+ var c=CROPS[p.crop];if(p.g<c.h*LIFE_HOUR_MS){showToast('🌱','还没熟','',false);return;}
+ LIFE.fridge[p.crop]=(LIFE.fridge[p.crop]||0)+c.y;LIFE.farm[i]=null;
+ showToast('🧺','收获了',c.n+' ×'+c.y+' 已放进冰箱',false);
+ recordLife('收获','冰箱里多了 '+c.y+' 个'+c.n+'。','farm',false,false);
+ lifeSave();renderLife();
+}
+function lifeTickFarm(now,sec){
+ var rainy=(weather().k==='rain'||weather().k==='storm');
+ for(var i=0;i<6;i++){
+  var p=LIFE.farm[i];if(!p)continue;var c=CROPS[p.crop];if(!c)continue;
+  var total=c.h*LIFE_HOUR_MS;if(p.g>=total)continue;
+  var wet=rainy||(p.waterAt>0&&now-p.waterAt<24*LIFE_HOUR_MS);
+  if(wet)p.g=Math.min(total,p.g+sec*1000);
+ }
+}
+
+// ---- 厨房（冰箱 + 做菜 + 零食） ----
+function canCook(r){for(var k in r.need){if((LIFE.fridge[k]||0)<r.need[k])return false;}return true;}
+function cook(id){
+ var r=null;RECIPES.forEach(function(x){if(x.id===id)r=x;});if(!r)return;
+ if(!canCook(r)){showToast('🧊','食材不够','冰箱里缺原料',false);return;}
+ for(var k in r.need)LIFE.fridge[k]-=r.need[k];
+ for(var k in r.fx)clampStat(k,stats[k]+r.fx[k]);
+ updateStats();showToast(r.ic,r.n+' 做好了','状态已补充',false);
+ recordLife('做菜','自己做了'+r.n+'。','cook',false,false);
+ COUNTERS.cook=(COUNTERS.cook||0)+1;lifeSave();renderLife();
+}
+function buySnack(){
+ if(!spendSmart(SNACK.cost,'买零食')){showToast('💰','钱不够','',false);return;}
+ clampStat('hunger',stats.hunger+SNACK.hunger);updateStats();
+ showToast('🍪','买了零食','饱食 +'+SNACK.hunger+'（3 元有点亏）',false);lifeSave();renderLife();
+}
+
+// ---- 仓库 / 家具库 ----
+function buyFurnToWarehouse(id){
+ var d=LIB_BY_ID[id];if(!d)return;
+ var pr=furnPrice(id);
+ if(!spendSmart(pr,'买家具·'+d.name)){showToast('💰','钱不够','先去打工',false);return;}
+ LIFE.warehouse.push({id:id,n:d.name,ic:(LIB_ICON[id]||'🪑'),price:pr});
+ showToast('📦','放进仓库',d.name+' · −'+pr+' 元',false);lifeSave();renderLife();
+}
+function sellWarehouse(i){
+ var f=LIFE.warehouse[i];if(!f)return;
+ var back=Math.floor(f.price*2/3);LIFE.warehouse.splice(i,1);
+ earn('home',back,'卖家具·'+f.n);
+ showToast('💰','卖掉了',f.n+' +'+back+' 元（原价 ⅔）',false);lifeSave();renderLife();
+}
+function placeFromWarehouse(i){
+ var f=LIFE.warehouse[i];if(!f)return;
+ var placed=spawnLibFurn(f.id,null,true,viewFloor);
+ if(!placed){showToast('📦','放不下','屋里暂时没空位',false);return;}
+ LIFE.warehouse.splice(i,1);showToast('🪑','摆好了',f.n,false);lifeSave();renderLife();
+}
+
+// ---- 面板 ----
+var LIFE_TABS=[['money','👛 钱包'],['job','💼 打工'],['outing','🎡 外出'],['farm','🌱 种植'],['kitchen','🧊 厨房'],['store','📦 仓库']];
+var lifeTab='money';
+function switchLifeTab(t){lifeTab=t;renderLife();}
+function toggleLife(force){
+ var v=document.getElementById('lifeView');if(!v)return;
+ var on=(force===undefined)?!v.classList.contains('on'):!!force;
+ v.classList.toggle('on',on);
+ var b=document.getElementById('btnLife');if(b)b.classList.toggle('on',on);
+ if(on){lifeJobState();updateWalletHud();renderLife();}
+}
+function renderLife(){
+ var box=document.getElementById('lifeBody');if(!box)return;
+ var tabs='<div class="lf-tabs">';
+ LIFE_TABS.forEach(function(t){tabs+='<button class="lf-tab'+(lifeTab===t[0]?' on':'')+'" onclick="switchLifeTab(\''+t[0]+'\')">'+t[1]+'</button>';});
+ tabs+='</div>';
+ var fn={money:moneyView,job:jobView,outing:outingView,farm:farmView,kitchen:kitchenView,store:storeView}[lifeTab]||moneyView;
+ box.innerHTML=tabs+'<div class="lf-content">'+fn()+'</div>';
+}
+function fxText(fx){var s='';for(var k in fx)s+=(k==='hunger'?'饱食':k==='thirst'?'水分':k==='mood'?'心情':k==='energy'?'精力':k)+' +'+fx[k]+' ';return s;}
+function moneyView(){
+ var w=LIFE.wallet,p=LIFE.pet;
+ var h='<div class="lf-cards">';
+ h+='<div class="lf-card"><div class="lf-ct">👛 家钱包（你的）</div><div class="lf-big">¥'+Math.floor(w.coins)+'</div><div class="lf-sub">今日收 +'+w.todayEarn+' · 支 −'+w.todaySpend+'</div></div>';
+ h+='<div class="lf-card pet"><div class="lf-ct">🪙 小金库（大肥鱼的）</div><div class="lf-big">¥'+Math.floor(p.coins)+'</div><div class="lf-sub">攒钱目标：'+p.goal.n+' ¥'+p.goal.target+'</div></div>';
+ h+='</div><div class="lf-note">每天上线自动领 10 元进家钱包。买食材、零食、种子、家具、装修统一先从家钱包扣，不够才动小金库。小金库是它自己玩的钱：外出、点外卖、卖菜收入都记这里。</div>';
+ h+='<div class="lf-sechead">家钱包账本</div><div class="lf-ledger">';
+ if(!w.ledger.length)h+='<div class="lf-empty">还没有收支记录</div>';
+ w.ledger.slice(0,12).forEach(function(e){h+='<div class="lf-row"><span>'+new Date(e.t).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})+'</span><span>'+e.r+'</span><b class="'+(e.n>=0?'pos':'neg')+'">'+(e.n>=0?'+':'')+e.n+'</b></div>';});
+ h+='</div><div class="lf-sechead">小金库账本</div><div class="lf-ledger">';
+ if(!p.ledger.length)h+='<div class="lf-empty">还没有收支记录</div>';
+ p.ledger.slice(0,12).forEach(function(e){h+='<div class="lf-row"><span>'+new Date(e.t).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})+'</span><span>'+e.r+'</span><b class="'+(e.n>=0?'pos':'neg')+'">'+(e.n>=0?'+':'')+e.n+'</b></div>';});
+ h+='</div>';return h;
+}
+function jobView(){
+ var j=lifeJobState(),now=Date.now();
+ var h='<div class="lf-note">每天最多 <b>3 次</b> · 每次结束休息 <b>2 分钟</b>（游戏内 2 小时）· 真实时间计时，关游戏也在走 · 你打工时大肥鱼照常在家生活</div>';
+ if(j.active){
+  var pct=Math.min(100,(now-j.active.start)/(j.active.end-j.active.start)*100);
+  h+='<div class="lf-progress"><div class="lf-pt">💼 正在打工：'+j.active.n+' · 预计 +'+j.active.pay+' 元</div><div class="lf-bar"><i style="width:'+pct+'%"></i></div><div class="lf-sub">还剩约 '+Math.max(0,Math.ceil((j.active.end-now)/1000))+' 秒</div></div>';
+ }else if(now<j.cooldownUntil){h+='<div class="lf-note cool">😴 冷却中 · 还需约 '+Math.ceil((j.cooldownUntil-now)/60000)+' 分钟</div>';}
+ h+='<div class="lf-grid">';
+ var dis=!!j.active||j.count>=3||now<j.cooldownUntil;
+ JOBS.forEach(function(d){h+='<button class="lf-item" '+(dis?'disabled':'')+' onclick="startJob(\''+d.id+'\')"><div class="lf-ic">'+d.ic+'</div><div class="lf-nm">'+d.n+'</div><div class="lf-meta">'+d.h+'h · ¥'+d.pay+'</div></button>';});
+ h+='</div><div class="lf-note">今日已打 <b>'+j.count+'/3</b> 次</div>';return h;
+}
+function outingView(){
+ var o=LIFE.outing,now=Date.now();
+ var h='<div class="lf-note">绝大多数场景 <b>0 元起步</b>，没钱也能出门；有零花钱时它可能随机花一点。只有看电影/游乐园要门票。花钱从<b>小金库</b>扣，不动家钱包。</div>';
+ if(o.active){
+  var pct=Math.min(100,(now-o.active.start)/(o.active.end-o.active.start)*100);
+  h+='<div class="lf-progress"><div class="lf-pt">🎡 大肥鱼正在外面：'+o.active.n+'</div><div class="lf-bar"><i style="width:'+pct+'%"></i></div><div class="lf-sub">还剩约 '+Math.max(0,Math.ceil((o.active.end-now)/1000))+' 秒回来</div></div>';
+ }
+ if(o.lastResult){var r=o.lastResult;h+='<div class="lf-note result">🐟 上次回来：'+r.n+' · '+(r.kind==='sell'?('卖菜 +'+r.earn+' 元'):('心情 +'+r.mood+(r.ev?' · '+r.ev:'')))+'</div>';}
+ h+='<div class="lf-grid places">';
+ PLACES.forEach(function(d){
+  var cost=d.sell?'赚钱':(d.free?'0元起':('¥'+d.cost));
+  h+='<button class="lf-item '+(d.sell?'money':'')+'" onclick="'+(d.sell?'document.getElementById(\'sellBox\').scrollIntoView({behavior:\'smooth\',block:\'center\'})':'startOuting(\''+d.id+'\')')+'" '+((!d.sell&&o.active)?'disabled':'')+'><div class="lf-ic">'+d.ic+'</div><div class="lf-nm">'+d.n+'</div><div class="lf-meta">'+(d.h+'h · ')+cost+'</div></button>';
+ });
+ h+='</div>';
+ h+='<div id="sellBox"><div class="lf-sechead">🧺 委托大肥鱼卖菜（从冰箱取）</div>';
+ var any=false;
+ for(var k in CROPS){var q=LIFE.fridge[k]||0;if(q>0){any=true;h+='<div class="lf-row"><span>'+CROPS[k].ic+' '+CROPS[k].n+'（有 '+q+'）</span><span><button class="lf-mini-btn" onclick="sellDraftAdj(\''+k+'\',-1)">−</button> <b>'+(sellDraft[k]||0)+'</b> <button class="lf-mini-btn" onclick="sellDraftAdj(\''+k+'\',1)">＋</button></span></div>';}}
+ if(!any)h+='<div class="lf-empty">冰箱空空的，先收获一些作物</div>';
+ else h+='<div class="lf-note">带去后它会随机卖出一部分，钱全进它的小金库，没卖掉的带回来。</div><button class="lf-primary" onclick="doSellOuting()">让它带去卖</button>';
+ h+='</div>';return h;
+}
+function farmView(){
+ var h='<div class="lf-note">阳台 6 格 · 浇过水的时段才生长（雨天自动浇）· 漏浇暂停不枯死 · 24h=1 天（约 24 分钟）</div><div class="lf-plotgrid">';
+ var rainy=(weather().k==='rain'||weather().k==='storm');
+ for(var i=0;i<6;i++){
+  var p=LIFE.farm[i];
+  if(!p){h+='<div class="lf-plot empty"><div class="lf-pic">＋</div><div class="lf-pl">空地</div></div>';}
+  else{
+   var c=CROPS[p.crop],pct=Math.min(100,p.g/(c.h*LIFE_HOUR_MS)*100);
+   var st=pct>=100?'成熟':(pct>=75?'生长中':(pct>=30?'发芽':'种子'));
+   var wet=rainy||(p.waterAt>0&&Date.now()-p.waterAt<24*LIFE_HOUR_MS);
+   h+='<div class="lf-plot'+(wet?'':' dry')+'"><div class="lf-pic">'+c.ic+'</div><div class="lf-pl">'+c.n+' · '+st+'</div>'+
+    '<div class="lf-mini"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="lf-btns"><button onclick="waterPlot('+i+')" title="浇水">💧</button><button onclick="fertPlot('+i+')" title="施肥 6 元">🌿</button><button onclick="harvestPlot('+i+')" title="收获">🧺</button></div></div>';
+  }
+ }
+ h+='</div><div class="lf-sechead">播种（买种子 → 自动放第一块空地）</div><div class="lf-grid seeds">';
+ for(var k in CROPS){var c=CROPS[k];h+='<button class="lf-item" onclick="plantSeedOnNext(\''+k+'\')"><div class="lf-ic">'+c.ic+'</div><div class="lf-nm">'+c.n+'</div><div class="lf-meta">¥'+c.seed+' · '+c.h+'h</div></button>';}
+ h+='</div>';return h;
+}
+function kitchenView(){
+ var h='<div class="lf-sechead">🧊 冰箱库存</div><div class="lf-chips">';
+ var any=false;for(var k in CROPS){var q=LIFE.fridge[k]||0;if(q>0){any=true;h+='<span class="lf-chip">'+CROPS[k].ic+' '+CROPS[k].n+' ×'+q+'</span>';}}
+ if(!any)h+='<span class="lf-empty">冰箱空空的，先收获作物</span>';h+='</div>';
+ h+='<div class="lf-note">做菜<b>必须有对应食材</b>，缺料就做不了。玉米汁/草莓汁是<b>自己榨的饮品</b>（绿色），大幅解渴；没食材时只能花 3 元买零食兜底。</div>';
+ h+='<div class="lf-grid recipes">';
+ RECIPES.forEach(function(r){
+  var ok=canCook(r),need='';for(var k in r.need)need+=CROPS[k].ic+r.need[k]+' ';
+  h+='<button class="lf-item '+(r.type==='drink'?'drink':'')+(ok?'':' lack')+'" '+(ok?'':'disabled')+' onclick="cook(\''+r.id+'\')"><div class="lf-ic">'+r.ic+'</div><div class="lf-nm">'+r.n+'</div><div class="lf-meta">'+need+'</div><div class="lf-fx">'+fxText(r.fx)+'</div></button>';
+ });
+ h+='</div><div class="lf-note">🍪 没菜也能 <button class="lf-mini-btn" onclick="buySnack()">花 3 元买零食（饱食 +12）</button></div>';return h;
+}
+function storeView(){
+ var h='<div class="lf-note">买家具 → 存进仓库或直接摆放；仓库里的家具可免费取出摆放，或卖掉回血 <b>原价 ⅔</b>（恒亏 ⅓，防刷钱）。</div>';
+ h+='<div class="lf-sechead">🛍 家具库（点一下买进仓库）</div><div class="lf-grid shop">';
+ var ids=Object.keys(LIB_BY_ID);
+ ids.forEach(function(id){var d=LIB_BY_ID[id];h+='<button class="lf-item" onclick="buyFurnToWarehouse(\''+id+'\')"><div class="lf-ic">'+(LIB_ICON[id]||'🪑')+'</div><div class="lf-nm">'+d.name+'</div><div class="lf-meta">¥'+furnPrice(id)+'</div></button>';});
+ h+='</div><div class="lf-sechead">📦 仓库（'+LIFE.warehouse.length+' 件）</div>';
+ if(!LIFE.warehouse.length)h+='<div class="lf-empty">仓库是空的</div>';
+ LIFE.warehouse.forEach(function(f,i){
+  h+='<div class="lf-row"><span>'+f.ic+' '+f.n+' <span class="lf-dim">（买价 ¥'+f.price+'）</span></span><span><button class="lf-mini-btn" onclick="placeFromWarehouse('+i+')">取出摆放</button> <button class="lf-mini-btn sell" onclick="sellWarehouse('+i+')">卖 +¥'+Math.floor(f.price*2/3)+'</button></span></div>';
+ });
+ return h;
+}
+
+var lifeTickAcc=0;
+function lifeTick(sec){
+ var now=Date.now();
+ try{if(typeof claimDaily==='function')claimDaily();}catch(e){}  // 上线/跨零点自动领每日10元（幂等）
+ lifeTickJob(now);lifeTickOuting(now);lifeTickFarm(now,sec);
+ lifeTickAcc+=sec;
+ if(lifeTickAcc>=5){lifeTickAcc=0;var v=document.getElementById('lifeView');if(v&&v.classList.contains('on'))renderLife();}
+}
+
 function loop(){
   var now=performance.now();
   tickCamAim();
@@ -5785,6 +6233,7 @@ function loop(){
     if(typeof weatherTick==='function')weatherTick(sec);
     if(typeof deriveMood==='function'){deriveMood();updateCompanionUI();}
     if(typeof bridgeTick==='function')bridgeTick();
+    if(typeof lifeTick==='function')lifeTick(sec);
   }
   // 编辑态：屋内角色隐藏，待机动作画到右下角小窗（用 idle 段持续站立）
   if(editing){
