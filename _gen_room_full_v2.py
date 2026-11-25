@@ -729,7 +729,9 @@ body.wallpaper #wallExit{display:block}
 .lf-plot.dry{border-color:#e6b892;background:linear-gradient(160deg,#fff8f0,#f7e2cf)}
 .lf-plot.empty{opacity:.55;border-style:dashed}
 .lf-pic{font-size:30px;line-height:1.2}
-.lf-pl{font-size:11px;color:#8a6f4c;margin:4px 0 7px}
+.lf-pl{font-size:11px;color:#8a6f4c;margin:4px 0 3px}
+.lf-eta{font-size:10px;color:#5f9a3a;min-height:13px;margin-bottom:6px}
+.lf-plot.dry .lf-eta{color:#c8753a}
 .lf-mini{height:6px;border-radius:4px;background:#eadcc0;overflow:hidden}
 .lf-mini i{display:block;height:100%;background:linear-gradient(90deg,#98c96f,#72a24c)}
 .lf-btns{display:flex;gap:5px;justify-content:center;margin-top:8px}
@@ -6218,7 +6220,7 @@ function plantSeed(i,crop){
  if(LIFE.farm[i])return;
  var c=CROPS[crop];if(!c)return;
  if(!spendSmart(c.seed,'买'+c.n+'种子')){showToast('💰','钱不够','先去打工或领零花钱',false);return;}
- LIFE.farm[i]={crop:crop,g:0,waterAt:0};
+ LIFE.farm[i]={crop:crop,g:0,waterAt:0,growAt:Date.now()};
  showToast('🌱','播种了',c.n+' · 约 '+fmtDur(c.h*LIFE_HOUR_MS)+'成熟',false);lifeSave();renderLife();
 }
 function plantSeedOnNext(k){for(var i=0;i<6;i++){if(!LIFE.farm[i]){plantSeed(i,k);return;}}showToast('🌱','没有空地','先收获一些',false);}
@@ -6232,13 +6234,27 @@ function harvestPlot(i){
  recordLife('收获','冰箱里多了 '+c.y+' 个'+c.n+'。','farm',false,false);
  lifeSave();renderLife();
 }
-function lifeTickFarm(now,sec){
+// 种植生长：按绝对时间戳结算，关游戏/切后台期间也照真实时间走（与打工/外出一致）。
+// 每格记 growAt=上次结算时刻；本次把 [growAt,now] 与「浇水后24h窗口」求交集，只累计有水的时段。
+// 雨天全程有效。旧存档无 growAt 则从本次开始计时，不追补历史（合理）。
+function lifeTickFarm(now){
  var rainy=(weather().k==='rain'||weather().k==='storm');
  for(var i=0;i<6;i++){
   var p=LIFE.farm[i];if(!p)continue;var c=CROPS[p.crop];if(!c)continue;
-  var total=c.h*LIFE_HOUR_MS;if(p.g>=total)continue;
-  var wet=rainy||(p.waterAt>0&&now-p.waterAt<24*LIFE_HOUR_MS);
-  if(wet)p.g=Math.min(total,p.g+sec*1000);
+  var total=c.h*LIFE_HOUR_MS;
+  var from=(typeof p.growAt==='number'&&p.growAt>0)?p.growAt:now;
+  if(from>now)from=now;
+  var add=0;
+  if(p.g<total){
+    if(rainy){add=now-from;}
+    else if(p.waterAt>0){
+      var wFrom=p.waterAt,wTo=p.waterAt+24*LIFE_HOUR_MS;
+      var a=Math.max(from,wFrom),b=Math.min(now,wTo);
+      if(b>a)add=b-a;
+    }
+  }
+  if(add>0)p.g=Math.min(total,p.g+add);
+  p.growAt=now;
  }
 }
 
@@ -6385,10 +6401,12 @@ function farmView(){
   var p=LIFE.farm[i];
   if(!p){h+='<div class="lf-plot empty"><div class="lf-pic">＋</div><div class="lf-pl">空地</div></div>';}
   else{
-   var c=CROPS[p.crop],pct=Math.min(100,p.g/(c.h*LIFE_HOUR_MS)*100);
+   var c=CROPS[p.crop],total=c.h*LIFE_HOUR_MS,pct=Math.min(100,p.g/total*100);
    var st=pct>=100?'成熟':(pct>=75?'生长中':(pct>=30?'发芽':'种子'));
    var wet=rainy||(p.waterAt>0&&Date.now()-p.waterAt<24*LIFE_HOUR_MS);
+   var eta=pct>=100?'可以收获了':(wet?('约 '+fmtDur(total-p.g)+' 成熟'):'缺水 · 暂停生长');
    h+='<div class="lf-plot'+(wet?'':' dry')+'"><div class="lf-pic">'+c.ic+'</div><div class="lf-pl">'+c.n+' · '+st+'</div>'+
+    '<div class="lf-eta">'+eta+'</div>'+
     '<div class="lf-mini"><i style="width:'+pct+'%"></i></div>'+
     '<div class="lf-btns"><button onclick="waterPlot('+i+')" title="浇水">💧</button><button onclick="fertPlot('+i+')" title="施肥 6 元">🌿</button><button onclick="harvestPlot('+i+')" title="收获">🧺</button></div></div>';
   }
@@ -6429,7 +6447,7 @@ var lifeTickAcc=0;
 function lifeTick(sec){
  var now=Date.now();
  try{if(typeof claimDaily==='function')claimDaily();}catch(e){}  // 上线/跨零点自动领每日10元（幂等）
- lifeTickJob(now);lifeTickOuting(now);lifeTickFarm(now,sec);
+ lifeTickJob(now);lifeTickOuting(now);lifeTickFarm(now);
  lifeTickAcc+=sec;
  if(lifeTickAcc>=5){lifeTickAcc=0;var v=document.getElementById('lifeView');if(v&&v.classList.contains('on'))renderLife();}
 }
