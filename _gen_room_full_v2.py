@@ -6061,6 +6061,17 @@ function buySnack(){
  clampStat('hunger',stats.hunger+SNACK.hunger);updateStats();
  showToast('🍪','买了零食','饱食 +'+SNACK.hunger+'（3 元有点亏）',false);lifeSave();renderLife();
 }
+// 大肥鱼点外卖：花它自己小金库的钱，换开心值 + 饥渴值（小金库核心用途之一）
+var TAKEOUT=[{n:'一份外卖',ic:'🍱',cost:12},{n:'奶茶+小食',ic:'🧋',cost:16},{n:'想吃顿好的',ic:'🍜',cost:20}];
+function orderTakeout(i){
+ var t=TAKEOUT[i];if(!t)return;
+ if(!spend('pet',t.cost,'点外卖·'+t.n)){showToast('🪙','小金库不够',t.n+' 要 '+t.cost+' 元',false);return;}
+ var hu=18+Math.floor(Math.random()*10),th=14+Math.floor(Math.random()*8),mo=6+Math.floor(Math.random()*6);
+ clampStat('hunger',stats.hunger+hu);clampStat('thirst',stats.thirst+th);clampStat('mood',stats.mood+mo);updateStats();
+ showToast(t.ic,t.n,'饱食 +'+hu+' · 水分 +'+th+' · 心情 +'+mo,false);
+ recordLife('点了外卖','饿了，用自己攒的钱点了'+t.n+'，吃得很满足。','cook',false,false);
+ lifeSave();renderLife();
+}
 
 // ---- 仓库 / 家具库 ----
 function buyFurnToWarehouse(id){
@@ -6179,7 +6190,10 @@ function kitchenView(){
   var ok=canCook(r),need='';for(var k in r.need)need+=CROPS[k].ic+r.need[k]+' ';
   h+='<button class="lf-item '+(r.type==='drink'?'drink':'')+(ok?'':' lack')+'" '+(ok?'':'disabled')+' onclick="cook(\''+r.id+'\')"><div class="lf-ic">'+r.ic+'</div><div class="lf-nm">'+r.n+'</div><div class="lf-meta">'+need+'</div><div class="lf-fx">'+fxText(r.fx)+'</div></button>';
  });
- h+='</div><div class="lf-note">🍪 没菜也能 <button class="lf-mini-btn" onclick="buySnack()">花 3 元买零食（饱食 +12）</button></div>';return h;
+ h+='</div><div class="lf-note">🍪 没菜也能 <button class="lf-mini-btn" onclick="buySnack()">家钱包花 3 元买零食（饱食 +12）</button></div>';
+ h+='<div class="lf-sechead">🛵 大肥鱼点外卖（花它自己的小金库 · 换开心值 + 饥渴值）</div><div class="lf-note">它饿了懒得等做饭，就会自己花小金库的钱点一顿。当前小金库 <b>¥'+Math.floor(LIFE.pet.coins)+'</b>。</div><div class="lf-chips">';
+ TAKEOUT.forEach(function(t,i){h+='<button class="lf-chip" style="cursor:pointer" onclick="orderTakeout('+i+')" '+(LIFE.pet.coins<t.cost?'disabled style="opacity:.4;cursor:not-allowed"':'')+'>'+t.ic+' '+t.n+' ¥'+t.cost+'</button>';});
+ h+='</div>';return h;
 }
 function storeView(){
  var h='<div class="lf-note">买家具 → 存进仓库或直接摆放；仓库里的家具可免费取出摆放，或卖掉回血 <b>原价 ⅔</b>（恒亏 ⅓，防刷钱）。</div>';
