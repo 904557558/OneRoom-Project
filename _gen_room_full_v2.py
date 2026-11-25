@@ -626,7 +626,7 @@ body.wallpaper #wallExit{display:block}
 /* toast 增强 */
 #toast{z-index:70}
 /* ===== 生活系统 ===== */
-#walletHud{position:absolute;left:12px;top:180px;z-index:7;display:flex;align-items:center;gap:4px;padding:6px 12px;border-radius:12px;background:linear-gradient(160deg,rgba(255,250,238,.95),rgba(246,232,208,.95));border:1px solid #e6d3ae;box-shadow:0 3px 12px rgba(140,100,45,.14);cursor:pointer;font-size:12px;color:#7a4d20;transition:transform .15s}
+#walletHud{position:absolute;right:14px;top:14px;z-index:7;display:flex;align-items:center;gap:4px;padding:7px 13px;border-radius:12px;background:linear-gradient(160deg,rgba(255,250,238,.95),rgba(246,232,208,.95));border:1px solid #e6d3ae;box-shadow:0 3px 12px rgba(140,100,45,.14);cursor:pointer;font-size:12px;color:#7a4d20;transition:transform .15s}
 #walletHud:hover{transform:translateY(-2px)}
 #walletHud .wh-ic{font-size:15px}
 #walletHud .wh-lab{color:#a08a6a;font-size:11px}
