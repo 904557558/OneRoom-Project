@@ -5852,8 +5852,16 @@ updateAutoUI();
 var t0=performance.now(),frameCount=0;
 var _autoQualityDone=false;   // 弱机自适应：只评估一次，不覆盖玩家手动选择的画质
 // ===================== 生活系统 v1.0（钱包/打工/外出/种植/厨房/仓库）=====================
-// 时间基准：1 游戏小时 = 60 秒真实时间；全部用 Date.now() 绝对时间戳，关游戏也在走
-var LIFE_HOUR_MS = 60000;
+// 时间基准：1 游戏小时 = 1 现实小时（3600000 毫秒）；全部用 Date.now() 绝对时间戳，关游戏也在走
+var LIFE_HOUR_MS = 3600000;
+// 把毫秒时长格式化成「X 小时 Y 分」/「X 分钟」/「X 秒」，供各处倒计时与提示统一使用
+function fmtDur(ms){
+ ms=Math.max(0,ms);
+ if(ms<60000)return Math.max(1,Math.ceil(ms/1000))+' 秒';
+ var min=Math.ceil(ms/60000),h=Math.floor(min/60),m=min%60;
+ if(h<=0)return m+' 分钟';
+ return m?(h+' 小时 '+m+' 分'):(h+' 小时');
+}
 function dayId(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 
 var CROPS={
@@ -5962,10 +5970,10 @@ function startJob(id){
  if(j.active){showToast('⏳','正在打工','先把手上这份做完',false);return;}
  if(j.count>=3){showToast('📊','今天已满 3 次','明天再来吧',false);return;}
  var now=Date.now();
- if(now<j.cooldownUntil){showToast('😴','还在冷却','再休息 '+Math.ceil((j.cooldownUntil-now)/60000)+' 分钟',false);return;}
+ if(now<j.cooldownUntil){showToast('😴','还在冷却','再休息 '+fmtDur(j.cooldownUntil-now),false);return;}
  j.active={id:id,n:def.n,start:now,end:now+def.h*LIFE_HOUR_MS,pay:def.pay};
  j.count++;
- showToast('💼','出门打工了',def.n+' · 约 '+def.h+' 分钟回来',false);
+ showToast('💼','出门打工了',def.n+' · 约 '+fmtDur(def.h*LIFE_HOUR_MS)+'回来',false);
  log('你出门打工：'+def.n,'sys');lifeSave();renderLife();
 }
 function lifeTickJob(now){
@@ -5973,7 +5981,7 @@ function lifeTickJob(now){
  if(j.active&&now>=j.active.end){
   var a=j.active;j.active=null;j.cooldownUntil=now+2*LIFE_HOUR_MS;
   earn('home',a.pay,'打工·'+a.n);
-  showToast('💰','打工结算',a.n+' +'+a.pay+' 元 · 休息 2 分钟',false);
+  showToast('💰','打工结算',a.n+' +'+a.pay+' 元 · 休息 2 小时',false);
   log('打工收入 +'+a.pay+' 元（'+a.n+'）','sys');
   recordLife('今天的打工','去做了'+a.n+'，挣了 '+a.pay+' 元。','job',false,false);
   lifeSave();renderLife();
@@ -6000,7 +6008,7 @@ function startOuting(id,sellItems){
    cost=Math.min(LIFE.pet.coins,2+Math.floor(Math.random()*8));spend('pet',cost,def.n+' 零花');
   }
   o.active={id:id,n:def.n,start:now,end:now+def.h*LIFE_HOUR_MS,cost:cost};
-  showToast('🎡','它出门了',def.n+' · 约 '+def.h+' 分钟回来',false);
+  showToast('🎡','它出门了',def.n+' · 约 '+fmtDur(def.h*LIFE_HOUR_MS)+'回来',false);
  }
  log('大肥鱼出门：'+def.n,'sys');lifeSave();renderLife();
 }
@@ -6041,7 +6049,7 @@ function plantSeed(i,crop){
  var c=CROPS[crop];if(!c)return;
  if(!spendSmart(c.seed,'买'+c.n+'种子')){showToast('💰','钱不够','先去打工或领零花钱',false);return;}
  LIFE.farm[i]={crop:crop,g:0,waterAt:0};
- showToast('🌱','播种了',c.n+' · 约 '+c.h+' 分钟',false);lifeSave();renderLife();
+ showToast('🌱','播种了',c.n+' · 约 '+fmtDur(c.h*LIFE_HOUR_MS)+'成熟',false);lifeSave();renderLife();
 }
 function plantSeedOnNext(k){for(var i=0;i<6;i++){if(!LIFE.farm[i]){plantSeed(i,k);return;}}showToast('🌱','没有空地','先收获一些',false);}
 function waterPlot(i){var p=LIFE.farm[i];if(!p)return;p.waterAt=Date.now();showToast('💧','浇水了','浇过水的时段才生长',false);lifeSave();renderLife();}
@@ -6156,11 +6164,11 @@ function moneyView(){
 }
 function jobView(){
  var j=lifeJobState(),now=Date.now();
- var h='<div class="lf-note">每天最多 <b>3 次</b> · 每次结束休息 <b>2 分钟</b>（游戏内 2 小时）· 真实时间计时，关游戏也在走 · 你打工时大肥鱼照常在家生活</div>';
+ var h='<div class="lf-note">每天最多 <b>3 次</b> · 每次结束休息 <b>2 小时</b> · 时长按真实小时算，关游戏也在走 · 你打工时大肥鱼照常在家生活</div>';
  if(j.active){
   var pct=Math.min(100,(now-j.active.start)/(j.active.end-j.active.start)*100);
-  h+='<div class="lf-progress"><div class="lf-pt">💼 正在打工：'+j.active.n+' · 预计 +'+j.active.pay+' 元</div><div class="lf-bar"><i style="width:'+pct+'%"></i></div><div class="lf-sub">还剩约 '+Math.max(0,Math.ceil((j.active.end-now)/1000))+' 秒</div></div>';
- }else if(now<j.cooldownUntil){h+='<div class="lf-note cool">😴 冷却中 · 还需约 '+Math.ceil((j.cooldownUntil-now)/60000)+' 分钟</div>';}
+  h+='<div class="lf-progress"><div class="lf-pt">💼 正在打工：'+j.active.n+' · 预计 +'+j.active.pay+' 元</div><div class="lf-bar"><i style="width:'+pct+'%"></i></div><div class="lf-sub">还剩约 '+fmtDur(j.active.end-now)+'</div></div>';
+ }else if(now<j.cooldownUntil){h+='<div class="lf-note cool">😴 冷却中 · 还需约 '+fmtDur(j.cooldownUntil-now)+'</div>';}
  h+='<div class="lf-grid">';
  var dis=!!j.active||j.count>=3||now<j.cooldownUntil;
  JOBS.forEach(function(d){h+='<button class="lf-item" '+(dis?'disabled':'')+' onclick="startJob(\''+d.id+'\')"><div class="lf-ic">'+d.ic+'</div><div class="lf-nm">'+d.n+'</div><div class="lf-meta">'+d.h+'h · ¥'+d.pay+'</div></button>';});
@@ -6171,7 +6179,7 @@ function outingView(){
  var h='<div class="lf-note">绝大多数场景 <b>0 元起步</b>，没钱也能出门；有零花钱时它可能随机花一点。只有看电影/游乐园要门票。花钱从<b>小金库</b>扣，不动家钱包。</div>';
  if(o.active){
   var pct=Math.min(100,(now-o.active.start)/(o.active.end-o.active.start)*100);
-  h+='<div class="lf-progress"><div class="lf-pt">🎡 大肥鱼正在外面：'+o.active.n+'</div><div class="lf-bar"><i style="width:'+pct+'%"></i></div><div class="lf-sub">还剩约 '+Math.max(0,Math.ceil((o.active.end-now)/1000))+' 秒回来</div></div>';
+  h+='<div class="lf-progress"><div class="lf-pt">🎡 大肥鱼正在外面：'+o.active.n+'</div><div class="lf-bar"><i style="width:'+pct+'%"></i></div><div class="lf-sub">还剩约 '+fmtDur(o.active.end-now)+'回来</div></div>';
  }
  if(o.lastResult){var r=o.lastResult;h+='<div class="lf-note result">🐟 上次回来：'+r.n+' · '+(r.kind==='sell'?('卖菜 +'+r.earn+' 元'):('心情 +'+r.mood+(r.ev?' · '+r.ev:'')))+'</div>';}
  h+='<div class="lf-grid places">';
@@ -6188,7 +6196,7 @@ function outingView(){
  h+='</div>';return h;
 }
 function farmView(){
- var h='<div class="lf-note">阳台 6 格 · 浇过水的时段才生长（雨天自动浇）· 漏浇暂停不枯死 · 24h=1 天（约 24 分钟）</div><div class="lf-plotgrid">';
+ var h='<div class="lf-note">阳台 6 格 · 浇过水的时段才生长（雨天自动浇）· 漏浇暂停不枯死 · 24h=1 天 · 各作物按真实小时成熟</div><div class="lf-plotgrid">';
  var rainy=(weather().k==='rain'||weather().k==='storm');
  for(var i=0;i<6;i++){
   var p=LIFE.farm[i];
