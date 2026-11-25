@@ -420,7 +420,7 @@ details.miss[open] summary:after{transform:rotate(90deg)}
 .sh-wallitem{display:flex;align-items:center;gap:8px;font-size:10px;color:#7a6040;background:#fffdf7;border:1px solid #ecdfc6;border-radius:8px;padding:5px 9px;margin-bottom:5px}
 .sh-wallitem .wtype{margin-left:auto;color:#a08460}
 /* ===== 建造模式：工具箱 / 楼层 / 撤销 / 提示 ===== */
-#buildBox{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:19;width:178px;
+#buildBox{position:absolute;left:12px;top:12px;transform:none;z-index:19;width:178px;
   background:rgba(255,251,242,.95);border:1px solid #e2cfac;border-radius:16px;padding:10px 9px;
   box-shadow:0 6px 24px rgba(92,64,28,.2);backdrop-filter:blur(8px);display:none}
 #buildBox.on{display:block}
@@ -626,7 +626,7 @@ body.wallpaper #wallExit{display:block}
 /* toast 增强 */
 #toast{z-index:70}
 /* ===== 生活系统 ===== */
-#walletHud{position:absolute;left:14px;top:114px;z-index:7;display:flex;align-items:center;gap:5px;padding:6px 13px;border-radius:12px;background:linear-gradient(160deg,rgba(255,250,238,.95),rgba(246,232,208,.95));border:1px solid #e6d3ae;box-shadow:0 3px 12px rgba(140,100,45,.14);cursor:pointer;font-size:12px;color:#7a4d20;transition:transform .15s}
+#walletHud{position:absolute;left:12px;top:180px;z-index:7;display:flex;align-items:center;gap:4px;padding:6px 12px;border-radius:12px;background:linear-gradient(160deg,rgba(255,250,238,.95),rgba(246,232,208,.95));border:1px solid #e6d3ae;box-shadow:0 3px 12px rgba(140,100,45,.14);cursor:pointer;font-size:12px;color:#7a4d20;transition:transform .15s}
 #walletHud:hover{transform:translateY(-2px)}
 #walletHud .wh-ic{font-size:15px}
 #walletHud .wh-lab{color:#a08a6a;font-size:11px}
@@ -824,17 +824,16 @@ body.wallpaper #walletHud,body.wallpaper #lifeView{display:none!important}
 <div id="toast"><div class="ti" id="toasti"></div><div class="tt" id="toastt"></div><div class="tb" id="toastb"></div></div>
 <div id="hotbar">
 <div class="hb-group">
-<button class="hb" id="btnSettings" onclick="toggleSettings()" title="设置 / 存档（Esc）"><b>⚙</b><span>设置</span></button>
+<button class="hb" id="btnLife" onclick="toggleLife()" title="生活菜单：钱包 / 打工 / 外出 / 种植 / 厨房 / 仓库（Esc 设置）"><b>☰</b><span>生活</span></button>
 <button class="hb" id="btnChar" onclick="togglePanel()" title="人物状态 / 背包 / 日记"><b>♟</b><span>人物</span></button>
 <button class="hb" id="btnDeco" onclick="toggleDeco()" title="装修 / 编辑布局"><b>✎</b><span>装修</span></button>
-<button class="hb" id="btnShell" onclick="toggleBuild()" title="建造模式 / 图形化设计房子"><b>🏗</b><span>建造</span></button>
+<button class="hb" id="btnShell" onclick="toggleBuild()" title="建造模式 / 图形化设计房子"><b>▧</b><span>建造</span></button>
 <button class="hb" id="btnDiary" onclick="showDiary()" title="查看日记"><b>▤</b><span>日记</span></button>
-<button class="hb" id="btnLife" onclick="toggleLife()" title="生活：钱包 / 打工 / 外出 / 种植 / 厨房 / 仓库"><b>💰</b><span>生活</span></button>
 </div>
 </div>
 
 <!-- 生活系统：钱包常驻HUD + 生活面板 -->
-<div id="walletHud" onclick="toggleLife(true)" title="点开生活面板"><span class="wh-ic">👛</span><span class="wh-lab">家</span><b>30</b><span class="wh-sep"></span><span class="wh-ic">🐷</span><span class="wh-lab">它</span><b>0</b></div>
+<div id="walletHud" onclick="toggleLife(true)" title="点开生活面板">钱包：<b>30</b><span class="wh-sep"></span>零花钱：<b>0</b></div>
 <div id="lifeView"><div class="lf-wrap">
 <div class="lf-head"><div><h2>🏡 生活 · 一间屋的日子</h2><div class="lf-sub">钱包 · 打工 · 外出 · 种植 · 厨房 · 仓库</div></div><button class="lf-close" onclick="toggleLife(false)">关闭 ×</button></div>
 <div id="lifeBody"></div>
@@ -856,7 +855,7 @@ body.wallpaper #walletHud,body.wallpaper #lifeView{display:none!important}
     <button class="set-nav-item" data-sp="ach" onclick="switchSetPage('ach')"><span class="ni">🏅</span>成就与统计</button>
     <button class="set-nav-item" data-sp="help" onclick="switchSetPage('help')"><span class="ni">❓</span>帮助与快捷键</button>
     <button class="set-nav-item" data-sp="sys" onclick="switchSetPage('sys')"><span class="ni">🕐</span>时间与 AI</button>
-    <button class="set-nav-item" data-sp="life" onclick="toggleSettings(false);toggleLife(true)"><span class="ni">🏡</span>生活 · 钱包/打工/种植</button>
+    <button class="set-nav-item" data-sp="menu" onclick="backToMenu()"><span class="ni">↩</span>返回主菜单</button>
   </div>
   <div class="set-nav-ft">时间始终实时 · 无暂停倍速<br>进度自动保存在本机</div>
 </aside>
@@ -915,7 +914,7 @@ body.wallpaper #walletHud,body.wallpaper #lifeView{display:none!important}
         一个小人在 3D 房间里自己过日子：吃饭、喝水、睡觉、看书、追剧，会因 AI 性格接入而有不同的习惯和语气。默认「自由生活」，不用一直指挥。
         <h3>怎么操作</h3>
         <b>右键家具</b> → 走过去做事（弹动作菜单）；<b>左键点家具</b> → 选中；<b>拖场景</b> 旋转视角；<b>滚轮</b> 缩放；<b>WASD / 方向键</b> 平移；<b>双击</b> 复位全屋。<br>
-        <b>底部</b>设置 / 人物 / 装修 / 建造 / 日记；<b>装修 / 建造</b>顶部切硬装 / 软装，改动即时保存，Ctrl+Z 撤销。
+        <b>底部</b>生活 / 人物 / 装修 / 建造 / 日记；<b>装修 / 建造</b>顶部切硬装 / 软装，改动即时保存，Ctrl+Z 撤销。
         <h3>时间与壁纸</h3>
         时间永远跟着真实时钟走，小人自己过日子。想把它当<b>会动的桌面壁纸</b>：这里点「🖼 壁纸模式」，游戏会沉到桌面最底层、桌面图标和其他窗口照常显示在上面，人物照常生活；按 <b>Esc</b> 或托盘图标退出，按 <b>P</b> 截图。点窗口关闭可<b>缩到右下角托盘</b>，像微信一样驻留。
         <h3>成就与存档</h3>
@@ -924,7 +923,7 @@ body.wallpaper #walletHud,body.wallpaper #lifeView{display:none!important}
       <div class="help-page" data-hp="keys">
         <h3>通用</h3>
         <table>
-          <tr><td>Esc</td><td>关闭弹窗 / 完成编辑 / 退出壁纸</td></tr>
+          <tr><td>Esc</td><td>打开设置 / 关闭弹窗 / 完成编辑 / 退出壁纸</td></tr>
           <tr><td>P</td><td>截图（壁纸态与非壁纸态都能用）</td></tr>
           <tr><td>?</td><td>打开/关闭设置</td></tr>
           <tr><td>WASD · 方向键</td><td>平移视角</td></tr>
@@ -990,7 +989,7 @@ body.wallpaper #walletHud,body.wallpaper #lifeView{display:none!important}
   一个小人在 3D 房间里自己过日子：吃饭、喝水、睡觉、看书、追剧，会因你的 AI 性格接入而有不同的习惯和语气。默认「自由生活」，不用一直指挥。
   <h3>怎么操作</h3>
   <b>右键家具</b> → 走过去做事（弹动作菜单）；<b>左键点家具</b> → 选中；<b>拖场景</b> 旋转视角；<b>滚轮</b> 缩放；<b>WASD / 方向键</b> 平移；<b>双击</b> 复位全屋。<br>
-  <b>底部</b>设置 / 人物 / 装修 / 建造 / 日记 五个入口；<b>装修 / 建造</b>顶部切硬装 / 软装，改动即时保存，Ctrl+Z 撤销。成就与帮助已收进设置里。
+  <b>底部</b>生活 / 人物 / 装修 / 建造 / 日记 五个入口；<b>装修 / 建造</b>顶部切硬装 / 软装，改动即时保存，Ctrl+Z 撤销。成就与帮助已收进设置里。
   <h3>时间与壁纸</h3>
   时间永远跟着真实时钟走，小人自己过日子。想把它当<b>会动的壁纸</b>：设置里点「🖼 壁纸模式」，界面全部隐藏、全屏置底，人物照常生活；按 <b>P</b> 截图存到"图片/一间屋"，按 <b>Esc</b> 或双击画面退出。点窗口关闭可<b>缩到右下角托盘</b>，像微信一样驻留，点托盘图标回到屋子。
   <h3>成就与存档</h3>
@@ -999,7 +998,7 @@ body.wallpaper #walletHud,body.wallpaper #lifeView{display:none!important}
 <div class="help-page" data-hp="keys">
   <h3>通用</h3>
   <table>
-    <tr><td>Esc</td><td>关闭弹窗 / 完成编辑 / 退出壁纸</td></tr>
+    <tr><td>Esc</td><td>打开设置 / 关闭弹窗 / 完成编辑 / 退出壁纸</td></tr>
     <tr><td>P</td><td>截图（壁纸态与非壁纸态都能用）</td></tr>
     <tr><td>?</td><td>打开设置 → 帮助与快捷键</td></tr>
     <tr><td>WASD · 方向键</td><td>平移视角</td></tr>
@@ -2825,7 +2824,7 @@ function togglePanel(force){
 function toggleSettings(force){
   var on=(typeof force==='boolean')?force:!settingsEl.classList.contains('on');
   settingsEl.classList.toggle('on',on);
-  document.getElementById('btnSettings').classList.toggle('on',on);
+  var _bs=document.getElementById('btnSettings');if(_bs)_bs.classList.toggle('on',on);
   if(on){
     var t=localStorage.getItem(SAVE_KEY),mir=null;
     try{mir=(window.aiBridge&&window.aiBridge.readSaveMirror)?window.aiBridge.readSaveMirror(1):null;}catch(e){}
@@ -4629,6 +4628,19 @@ function startGame(mode){
   try{if(!autoTimer){autoTimer=setInterval(function(){aiNext(false);},1500);log('自动播放已开启 · '+AI_SCRIPT.length+' 步日程','sys');updateAutoUI();}}catch(e){}
   if(v){v.classList.add('hide');setTimeout(function(){v.style.display='none';},520);}
 }
+// 返回主菜单：关掉所有弹窗，重新显示开始界面（进度仍在，点「进入这间屋」接着住）
+function backToMenu(){
+  try{if(typeof toggleLife==='function')toggleLife(false);}catch(e){}
+  try{if(typeof toggleSettings==='function')toggleSettings(false);}catch(e){}
+  try{if(typeof togglePanel==='function')togglePanel(false);}catch(e){}
+  try{if(typeof toggleHelp==='function')toggleHelp(false);}catch(e){}
+  try{if(typeof toggleAch==='function')toggleAch(false);}catch(e){}
+  try{if(typeof autoSave==='function')autoSave();}catch(e){}
+  try{initStartScreen();}catch(e){}
+  // initStartScreen 在无桌面桥接时会隐藏菜单；返回主菜单必须强制显示（放最后）
+  var v=document.getElementById('startScreen');
+  if(v){v.style.display='flex';v.classList.remove('hide');}
+}
 function initStartScreen(){
   var v=document.getElementById('startScreen');if(!v)return;
   if(!(window.aiBridge&&window.aiBridge.dir)){v.style.display='none';return;}
@@ -4669,7 +4681,10 @@ window.addEventListener('keydown',function(e){
     if(settingsEl.classList.contains('on')){toggleSettings(false);return;}
     if(panelEl.classList.contains('on')){togglePanel(false);return;}
     closeActMenu();closeRadial();
-    if(editSuiteActive()){e.preventDefault();exitEditSuite();}
+    if(editSuiteActive()){e.preventDefault();exitEditSuite();return;}
+    // Esc 无其他弹窗可关时，直接弹出设置（设置入口已从底部移除）
+    if(document.getElementById('startScreen')&&!document.getElementById('startScreen').classList.contains('hide'))return;
+    e.preventDefault();toggleSettings(true);
     return;
   }
   if(kl.indexOf('arrow')===0){
@@ -5063,7 +5078,7 @@ function setAct(txt){document.getElementById('actline').innerHTML=txt;}
 var logHist=[];
 function log(t,src){
   var d=new Date(),tm=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);
-  var tag=src==='ai'?'<span style="color:#7fd1ff">[自主]</span> ':src==='human'?'<span style="color:#ff9d5c">[指挥]</span> ':src==='sys'?'<span style="color:#5fd89a">[系统]</span> ':src==='event'?'<span style="color:#ffd479">[事件]</span> ':src==='ach'?'<span style="color:#c9a3ff">[成就]</span> ':'';
+  var tag=src==='ai'?'<span style="color:#7fd1ff">[自主]</span> ':src==='human'?'<span style="color:#ff9d5c">[指挥]</span> ':src==='sys'?'<span style="color:#5fd89a">[系统]</span> ':src==='event'?'<span style="color:#ffd479">[事件]</span> ':src==='ach'?'<span style="color:#c9a3ff">[成就]</span> ':src==='out'?'<span style="color:#7fd1ff">[户外]</span> ':'';
   logHist.unshift({t:tm,s:tag+t});if(logHist.length>3)logHist.pop();
   var h='';for(var i=0;i<logHist.length;i++)h+='<div class="logline '+(i===0?'cur':'old')+'"><span class="tm">'+logHist[i].t+'</span>'+logHist[i].s+'</div>';
   document.getElementById('log').innerHTML=h;
@@ -5733,6 +5748,11 @@ function deriveMood(){
   else personaMood='平静';
 }
 function aiNext(manual){
+  // 大肥鱼外出期间不在家：不派发屋内日程，让"外出"在时间上真正发生
+  if(outingAway()){
+    if(manual)log('它出门玩去了，屋里没人 · '+fmtDur(LIFE.outing.active.end-Date.now())+'后回来','sys');
+    return;
+  }
   // 兼容旧存档：残留的 dayDone 直接翻到新的一天，不再停摆
   if(dayDone){aiStep=0;dayDone=false;}
   if(blackout){if(manual)log('停电中，等电力恢复…','sys');return;}
@@ -5959,8 +5979,8 @@ function givePocket(n){
 }
 function updateWalletHud(){
  var h=document.getElementById('walletHud');if(!h)return;
- h.innerHTML='<span class="wh-ic">👛</span><span class="wh-lab">家</span><b>'+Math.floor(LIFE.wallet.coins)+'</b>'+
-  '<span class="wh-sep"></span><span class="wh-ic">🐷</span><span class="wh-lab">它</span><b>'+Math.floor(LIFE.pet.coins)+'</b>';
+ h.innerHTML='钱包：<b>'+Math.floor(LIFE.wallet.coins)+'</b>'+
+  '<span class="wh-sep"></span>零花钱：<b>'+Math.floor(LIFE.pet.coins)+'</b>';
 }
 
 // ---- 打工（你） ----
@@ -6010,10 +6030,23 @@ function startOuting(id,sellItems){
   o.active={id:id,n:def.n,start:now,end:now+def.h*LIFE_HOUR_MS,cost:cost};
   showToast('🎡','它出门了',def.n+' · 约 '+fmtDur(def.h*LIFE_HOUR_MS)+'回来',false);
  }
- log('大肥鱼出门：'+def.n,'sys');lifeSave();renderLife();
+ log('出门去了：'+def.n,'out');lifeSave();renderLife();
 }
+// 外出中：大肥鱼不在屋里。统一判定，供角色显隐/自主日程/日志分流使用。
+function outingAway(){return !!(typeof LIFE!=='undefined'&&LIFE.outing&&LIFE.outing.active);}
 function lifeTickOuting(now){
- var o=LIFE.outing;if(!o.active||now<o.active.end)return;
+ var o=LIFE.outing;
+ if(!o.active)return;
+ if(now<o.active.end){
+  // 外出期间：屋里没人，日志流改记[户外]事件，直到回来。约每 25 秒一条，用场景事件池。
+  if(!o._outAt||now-o._outAt>25000){
+   o._outAt=now;
+   var d=null;PLACES.forEach(function(x){if(x.id===o.active.id)d=x;});
+   var ev=d&&d.ev&&d.ev.length?d.ev[Math.floor(Math.random()*d.ev.length)]:'在外面玩';
+   log(o.active.n+'：'+ev,'out');
+  }
+  return;
+ }
  var a=o.active;o.active=null;
  var def=null;PLACES.forEach(function(x){if(x.id===a.id)def=x;});
  var mood=6+Math.floor(Math.random()*14),result;
@@ -6036,8 +6069,9 @@ function lifeTickOuting(now){
   showToast('🐟','它回来了',a.n+' · 心情 +'+mood,false);
   recordLife('它去了'+a.n,'「'+ev+'」','outing',false,false);
  }
- o.visits[a.id]=(o.visits[a.id]||0)+1;o.lastResult=result;
+ o.visits[a.id]=(o.visits[a.id]||0)+1;o.lastResult=result;o._outAt=0;
  pushEvent('🐟 外出归来',a.n+(result.earn?' · 卖菜 +'+result.earn+' 元':''),'sys');
+ log('回到家了：'+a.n+(result.ev?' · '+result.ev:''),'out');
  lifeSave();renderLife();
 }
 function sellDraftAdj(k,d){var cur=sellDraft[k]||0,max=LIFE.fridge[k]||0;sellDraft[k]=Math.max(0,Math.min(max,cur+d));renderLife();}
@@ -6292,7 +6326,8 @@ function loop(){
   // 人物/影子随所在楼层显隐：所在层高于视角层就隐藏（与二楼家具、UPPER 同一规则）。
   // 否则一楼视角下二楼地板已隐藏，人物 plane 会穿透浮在一楼画面上，像贴在界面最上层。
   var vfC=(typeof building!=='undefined'&&building)?bmFloor:viewFloor;
-  var charHidden=editing||((typeof curFloor!=='undefined'?curFloor:0)>vfC);
+  // 大肥鱼外出游玩期间不在家：屋内角色与影子一起隐藏，回家后恢复
+  var charHidden=editing||outingAway()||((typeof curFloor!=='undefined'?curFloor:0)>vfC);
   if(charHidden){spr.visible=false;sh.visible=false;}
   else if(!spr.visible){spr.visible=true;sh.visible=true;}
   drawPet(currentFrame(!!target));
