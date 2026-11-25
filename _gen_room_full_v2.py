@@ -744,10 +744,10 @@ body.wallpaper #walletHud,body.wallpaper #lifeView{display:none!important}
 <div id="shellPanel"><div class="lib-head"><h2>🏠 硬装设计</h2><button onclick="toggleShellPanel()">关闭 ×</button></div>
 <p class="lib-tip">改地板、墙面、墙体布局和楼梯二楼，点选即时预览，按右下角「✓ 应用」生效并可撤销。所有改动随存档保存。</p>
 <div class="sh-tabs">
-<button class="sh-tab on" data-tab="floor" onclick="shTab('floor')">🪵 地板</button>
+<button class="sh-tab on" data-tab="floor" onclick="shTab('floor')">🧱 地板</button>
 <button class="sh-tab" data-tab="wall" onclick="shTab('wall')">🧱 墙面</button>
 <button class="sh-tab" data-tab="layout" onclick="shTab('layout')">🚪 墙体布局</button>
-<button class="sh-tab" data-tab="upper" onclick="shTab('upper')">🪜 楼梯二楼</button>
+<button class="sh-tab" data-tab="upper" onclick="shTab('upper')">⬆️ 楼梯二楼</button>
 </div>
 <div id="shBody"></div>
 <div class="sh-row" style="margin-top:14px;justify-content:flex-end">
@@ -834,7 +834,7 @@ body.wallpaper #walletHud,body.wallpaper #lifeView{display:none!important}
 </div>
 
 <!-- 生活系统：钱包常驻HUD + 生活面板 -->
-<div id="walletHud" onclick="toggleLife(true)" title="点开生活面板"><span class="wh-ic">👛</span><span class="wh-lab">家</span><b>30</b><span class="wh-sep"></span><span class="wh-ic">🪙</span><span class="wh-lab">它</span><b>0</b></div>
+<div id="walletHud" onclick="toggleLife(true)" title="点开生活面板"><span class="wh-ic">👛</span><span class="wh-lab">家</span><b>30</b><span class="wh-sep"></span><span class="wh-ic">🐷</span><span class="wh-lab">它</span><b>0</b></div>
 <div id="lifeView"><div class="lf-wrap">
 <div class="lf-head"><div><h2>🏡 生活 · 一间屋的日子</h2><div class="lf-sub">钱包 · 打工 · 外出 · 种植 · 厨房 · 仓库</div></div><button class="lf-close" onclick="toggleLife(false)">关闭 ×</button></div>
 <div id="lifeBody"></div>
@@ -3240,8 +3240,8 @@ var LIB_DESC={barstool:'坐下哼歌 · 持续回精力',diningChair:'坐下歇 
   floorLamp:'点击开关灯',pendantLight:'点击开关灯',washingMachine:'摆件 · 暂无动作',coatRack:'摆件 · 暂无动作'};
 // 屋内原有家具的图标 / 说明（用于家具库「屋内已有」分组，点选=定位过去）
 var BASE_ICON={fridge:'🧊',sink:'🚰',stove:'🍳',chairL:'🪑',dining:'🍽️',chairR:'🪑',toilet:'🚽',
-  washbasin:'🧼',mirror:'🪞',computer:'💻',shelf:'📚',pcChair:'🪑',sofa:'🛋️',table:'🫖',tv:'📺',
-  cabinet:'🗄️',plant:'🪴',drawer:'🗃️',bed:'🛏️',nightstand:'🛏️',plant2:'🪴',armchair:'🛋️',table2:'🫖'};
+  washbasin:'🧼',mirror:'🔍',computer:'💻',shelf:'📚',pcChair:'🪑',sofa:'🛋️',table:'☕',tv:'📺',
+  cabinet:'🗄️',plant:'🌿',drawer:'🗃️',bed:'🛏️',nightstand:'🛏️',plant2:'🌿',armchair:'🛋️',table2:'☕'};
 var ROOM_CN={kitchen:'厨房',bathroom:'卫生间',living:'客厅',bedroom:'卧室',balcony:'户外',lamp:'灯具'};
 // 家具库按房间分组：客厅 / 厨房 / 卧室 / 卫生间 / 户外（顺序即展示顺序）
 var ROOM_ORDER=['living','kitchen','bedroom','bathroom','balcony','lamp'];
@@ -3430,7 +3430,7 @@ function renderShBody(){
     });
     h+='</div></div>';
     var cur=shDraft.floors[shSelRoom]||{kind:'wood',color:0xcccccc,img:null};
-    h+='<div class="sh-sec">🪵 '+SH_ROOM_NAME[shSelRoom]+' · 地板材质</div>';
+    h+='<div class="sh-sec">🧱 '+SH_ROOM_NAME[shSelRoom]+' · 地板材质</div>';
     h+='<div class="sh-row"><div class="sh-chips">';
     Object.keys(MAT_KINDS).forEach(function(k){
       h+=_chip(MAT_KINDS[k],"shSetFloor('kind','"+k+"')",cur.kind===k);
@@ -3483,7 +3483,7 @@ function renderShBody(){
   }
   else if(shTabCur==='upper'){
     var on=!!shDraft.upperOn;
-    h+='<div class="sh-sec">🪜 楼梯与二楼</div>';
+    h+='<div class="sh-sec">⬆️ 楼梯与二楼</div>';
     h+='<div class="sh-row"><span class="sh-label">二楼</span>'+
        _chip(on?'已开启 · 点击关闭':'未开启 · 点击开启',"shDraft.upperOn=!shDraft.upperOn;shLive();renderShBody()",on,!on,on)+'</div>';
     h+='<div class="sh-row"><span class="sh-label">层高</span>'+
@@ -3551,7 +3551,7 @@ function shAddStair(){
   shDraft.stairs.push({gx:gx,gz:gz,dir:'x'});
   if(!shDraft.upperOn)shDraft.upperOn=true;
   shLive();renderShBody();
-  showToast('🪜','已添加楼梯','二楼已自动开启',false);
+  showToast('⬆️','已添加楼梯','二楼已自动开启',false);
 }
 function shDelStair(i){shDraft.stairs.splice(i,1);shLive();renderShBody();}
 function shRevert(){if(!shDraft)return;shDraft=shClone(SHELL_CFG);shLive();renderShBody();showToast('↶','已还原','本次未应用的改动已撤销',false);}
@@ -4724,8 +4724,8 @@ var actMenu=document.getElementById('actmenu'), menuFurn=null;
 var radialEl=document.getElementById('radial');
 var ACT_ICON={take_fridge:'🥡',drink_shake:'🥤',cook_toss:'🍳',cook_noodle:'🍜',cook_pull:'🍝',cook_salt:'🧂',
   eat_white:'🍚',eat_lunch:'🍱',eat_hotpot:'🍲',eat_crab:'🦀',sleep_nap:'😴',sit_hum:'🎵',
-  pc_game:'🎮',pc_code:'💻',phone_scroll:'📱',read_tidy:'📖',wash_dishes:'🧽',wash_face:'🧼',wash_brush:'🪥',
-  mirror_look:'🪞',mirror_pony:'🎀',mirror_bangs:'✂️',plant_flower:'💐',plant_pick:'🌷',plant_bloom:'🌸',
+  pc_game:'🎮',pc_code:'💻',phone_scroll:'📱',read_tidy:'📖',wash_dishes:'🧽',wash_face:'🧼',wash_brush:'🧼',
+  mirror_look:'🔍',mirror_pony:'🎀',mirror_bangs:'✂️',plant_flower:'💐',plant_pick:'🌷',plant_bloom:'🌸',
   idle_breath:'💭',idle_look:'👀',idle_doze:'🌙',bathe:'🚿',lamp_toggle:'💡'};
 function closeActMenu(){actMenu.style.display='none';menuFurn=null;closeRadial();}
 function closeRadial(){radialEl.classList.remove('on');}
@@ -5650,6 +5650,14 @@ function pickNeed(){
   if(k==='hunger'){
     // 食物链：有菜→餐桌吃；有食材→灶台做；都没有→冰箱取食材（随后两步自动跟做）
     if(bag.indexOf('菜')>=0)return {id:'dining',why:'饿了吃饭'};
+    // 没现成菜也没食材、且真饿狠了：它自己掏小金库点外卖（小金库的自主出口，不打断动作）
+    var fridgeAny=false;for(var fk in LIFE.fridge){if((LIFE.fridge[fk]||0)>0){fridgeAny=true;break;}}
+    if(!fridgeAny&&stats.hunger<25&&LIFE.pet.coins>=TAKEOUT[0].cost){
+      needCool.hunger=now+90000;   // 点外卖后 90 秒不再因饿插队，避免连花
+      orderTakeout(0);
+      log('大肥鱼饿了自己点了外卖（花的小金库）','sys');
+      return null;
+    }
     if(bag.indexOf('食材')>=0)return {id:'stove',why:'饿了先做菜'};
     // 整条食物链：先取食材，随后自动做菜、吃饭（存对象，供 needChain.shift() 取用）
     needChain=[{id:'stove',why:'接着把食材做成菜'},{id:'dining',why:'接着把菜吃了'}];
@@ -5930,10 +5938,21 @@ function claimDaily(){
  showToast('💰','今日零花钱到账','+10 元已进家钱包',false);
  log('今日 10 元零花钱已到账','sys');
 }
+// 主人主动给大肥鱼零花钱：家钱包 → 小金库，两边各记一笔，日志留痕
+function givePocket(n){
+ n=Number(n);
+ if(!(n>0))return false;
+ if(LIFE.wallet.coins<n){showToast('👛','家钱包不够','你只有 ¥'+Math.floor(LIFE.wallet.coins)+' 了',false);return false;}
+ spend('home',n,'给大肥鱼零花钱');
+ earn('pet',n,'主人给的零花钱');
+ showToast('🐷','零花钱给到了','大肥鱼小金库 +'+n+' 元',false);
+ log('给了大肥鱼 '+n+' 元零花钱','sys');
+ lifeSave();renderLife();return true;
+}
 function updateWalletHud(){
  var h=document.getElementById('walletHud');if(!h)return;
  h.innerHTML='<span class="wh-ic">👛</span><span class="wh-lab">家</span><b>'+Math.floor(LIFE.wallet.coins)+'</b>'+
-  '<span class="wh-sep"></span><span class="wh-ic">🪙</span><span class="wh-lab">它</span><b>'+Math.floor(LIFE.pet.coins)+'</b>';
+  '<span class="wh-sep"></span><span class="wh-ic">🐷</span><span class="wh-lab">它</span><b>'+Math.floor(LIFE.pet.coins)+'</b>';
 }
 
 // ---- 打工（你） ----
@@ -5976,7 +5995,7 @@ function startOuting(id,sellItems){
  }else{
   if(!def.free&&def.cost>0){
    if(LIFE.pet.coins>=def.cost){cost=def.cost;spend('pet',cost,def.n+' 门票');}
-   else{showToast('🪙','小金库不够',def.n+' 要 '+def.cost+' 元，先攒攒',false);return;}
+   else{showToast('🐷','小金库不够',def.n+' 要 '+def.cost+' 元，先攒攒',false);return;}
   }else if(LIFE.pet.coins>0&&Math.random()<0.35){
    cost=Math.min(LIFE.pet.coins,2+Math.floor(Math.random()*8));spend('pet',cost,def.n+' 零花');
   }
@@ -6062,10 +6081,10 @@ function buySnack(){
  showToast('🍪','买了零食','饱食 +'+SNACK.hunger+'（3 元有点亏）',false);lifeSave();renderLife();
 }
 // 大肥鱼点外卖：花它自己小金库的钱，换开心值 + 饥渴值（小金库核心用途之一）
-var TAKEOUT=[{n:'一份外卖',ic:'🍱',cost:12},{n:'奶茶+小食',ic:'🧋',cost:16},{n:'想吃顿好的',ic:'🍜',cost:20}];
+var TAKEOUT=[{n:'一份外卖',ic:'🍱',cost:12},{n:'奶茶+小食',ic:'🥤',cost:16},{n:'想吃顿好的',ic:'🍜',cost:20}];
 function orderTakeout(i){
  var t=TAKEOUT[i];if(!t)return;
- if(!spend('pet',t.cost,'点外卖·'+t.n)){showToast('🪙','小金库不够',t.n+' 要 '+t.cost+' 元',false);return;}
+ if(!spend('pet',t.cost,'点外卖·'+t.n)){showToast('🐷','小金库不够',t.n+' 要 '+t.cost+' 元',false);return;}
  var hu=18+Math.floor(Math.random()*10),th=14+Math.floor(Math.random()*8),mo=6+Math.floor(Math.random()*6);
  clampStat('hunger',stats.hunger+hu);clampStat('thirst',stats.thirst+th);clampStat('mood',stats.mood+mo);updateStats();
  showToast(t.ic,t.n,'饱食 +'+hu+' · 水分 +'+th+' · 心情 +'+mo,false);
@@ -6118,8 +6137,15 @@ function moneyView(){
  var w=LIFE.wallet,p=LIFE.pet;
  var h='<div class="lf-cards">';
  h+='<div class="lf-card"><div class="lf-ct">👛 家钱包（你的）</div><div class="lf-big">¥'+Math.floor(w.coins)+'</div><div class="lf-sub">今日收 +'+w.todayEarn+' · 支 −'+w.todaySpend+'</div></div>';
- h+='<div class="lf-card pet"><div class="lf-ct">🪙 小金库（大肥鱼的）</div><div class="lf-big">¥'+Math.floor(p.coins)+'</div><div class="lf-sub">攒钱目标：'+p.goal.n+' ¥'+p.goal.target+'</div></div>';
- h+='</div><div class="lf-note">每天上线自动领 10 元进家钱包。买食材、零食、种子、家具、装修统一先从家钱包扣，不够才动小金库。小金库是它自己玩的钱：外出、点外卖、卖菜收入都记这里。</div>';
+ h+='<div class="lf-card pet"><div class="lf-ct">🐷 小金库（大肥鱼的）</div><div class="lf-big">¥'+Math.floor(p.coins)+'</div><div class="lf-sub">攒钱目标：'+p.goal.n+' ¥'+p.goal.target+'</div></div>';
+ h+='</div>';
+ // 给零花钱：主人 wallet → 小金库
+ h+='<div class="lf-sechead">💸 给大肥鱼零花钱</div>';
+ h+='<div class="lf-note">你手头 <b>¥'+Math.floor(w.coins)+'</b>，匀一点给它自己玩（外出、点外卖都花这里）。转多少由你定：</div>';
+ h+='<div class="lf-chips">';
+ [1,5,10,20].forEach(function(n){h+='<button class="lf-chip" onclick="givePocket('+n+')"'+(w.coins<n?' disabled style="opacity:.4;cursor:not-allowed"':' style="cursor:pointer"')+'>给 ¥'+n+'</button>';});
+ h+='</div>';
+ h+='<div class="lf-note">每天上线自动领 10 元进家钱包。买食材、零食、种子、家具、装修统一先从家钱包扣，不够才动小金库。小金库是它自己玩的钱：外出、点外卖、卖菜收入都记这里。</div>';
  h+='<div class="lf-sechead">家钱包账本</div><div class="lf-ledger">';
  if(!w.ledger.length)h+='<div class="lf-empty">还没有收支记录</div>';
  w.ledger.slice(0,12).forEach(function(e){h+='<div class="lf-row"><span>'+new Date(e.t).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})+'</span><span>'+e.r+'</span><b class="'+(e.n>=0?'pos':'neg')+'">'+(e.n>=0?'+':'')+e.n+'</b></div>';});
@@ -6192,7 +6218,7 @@ function kitchenView(){
  });
  h+='</div><div class="lf-note">🍪 没菜也能 <button class="lf-mini-btn" onclick="buySnack()">家钱包花 3 元买零食（饱食 +12）</button></div>';
  h+='<div class="lf-sechead">🛵 大肥鱼点外卖（花它自己的小金库 · 换开心值 + 饥渴值）</div><div class="lf-note">它饿了懒得等做饭，就会自己花小金库的钱点一顿。当前小金库 <b>¥'+Math.floor(LIFE.pet.coins)+'</b>。</div><div class="lf-chips">';
- TAKEOUT.forEach(function(t,i){h+='<button class="lf-chip" style="cursor:pointer" onclick="orderTakeout('+i+')" '+(LIFE.pet.coins<t.cost?'disabled style="opacity:.4;cursor:not-allowed"':'')+'>'+t.ic+' '+t.n+' ¥'+t.cost+'</button>';});
+ TAKEOUT.forEach(function(t,i){h+='<button class="lf-chip" onclick="orderTakeout('+i+')" '+(LIFE.pet.coins<t.cost?'disabled style="opacity:.4;cursor:not-allowed"':'style="cursor:pointer"')+'>'+t.ic+' '+t.n+' ¥'+t.cost+'</button>';});
  h+='</div>';return h;
 }
 function storeView(){
