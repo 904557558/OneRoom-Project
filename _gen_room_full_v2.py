@@ -349,7 +349,7 @@ details.miss[open] summary:after{transform:rotate(90deg)}
 .edit-actions button.del{background:linear-gradient(160deg,#f6c9c2,#e8a49a);border-color:#d48379;color:#8a3b30}
 .edit-actions button.del:hover{background:#eaa79d;border-color:#c56e62;transform:translateY(-2px)}
 /* 商城/仓库：软装态停靠在画面底部的横向面板（不挡顶部工具栏与场景上半部） */
-#libPanel{position:absolute;left:0;right:0;bottom:0;top:auto;height:38%;min-height:210px;max-height:300px;z-index:20;
+#libPanel{position:absolute;left:0;right:0;bottom:0;top:auto;height:48%;min-height:290px;max-height:400px;z-index:20;
   background:linear-gradient(180deg,rgba(255,251,243,.97),rgba(250,242,228,.99));
   border-top:1px solid #e0cba4;border-radius:16px 16px 0 0;box-shadow:0 -8px 26px rgba(60,40,18,.18);
   display:none;flex-direction:column;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
@@ -362,14 +362,30 @@ details.miss[open] summary:after{transform:rotate(90deg)}
 /* 折叠成底部窄条把手 */
 #libPanel.collapsed{height:42px;min-height:42px;max-height:42px;overflow:visible}
 #libPanel.collapsed .lib-count,#libPanel.collapsed .lib-tools,#libPanel.collapsed .lib-hint,
-#libPanel.collapsed #libSpecials,#libPanel.collapsed #libGrid{display:none!important}
+#libPanel.collapsed #libSpecials,#libPanel.collapsed #libCats,#libPanel.collapsed #libGrid{display:none!important}
 #libPanel.collapsed .lib-sticky{padding:6px 12px;border-bottom:none}
 #libPanel.collapsed .lib-head{margin:0}
 #libPanel.collapsed .lib-head h2{display:none}
-#libPanel.collapsed .lib-head button,#libPanel.collapsed .lib-tabs{display:none}
+#libPanel.collapsed .lib-head button,#libPanel.collapsed .lib-tabs,#libPanel.collapsed .lib-head #libSearch{display:none}
 #libPanel.collapsed .lib-badge{cursor:pointer}
 #libPanel.collapsed:after{content:'商 城 / 仓 库';position:absolute;right:16px;top:12px;font-size:12px;letter-spacing:3px;color:#8a5a2b;font-weight:700}
-#libPanel .lib-grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px;padding:8px 12px 14px}
+#libPanel .lib-grid{grid-template-columns:repeat(auto-fill,minmax(154px,1fr));gap:7px;padding:8px 12px 14px;align-content:start}
+/* 商城紧凑卡片：图标+名称+价格排一行，一屏看全部 */
+#libPanel .lib-card{display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:10px}
+#libPanel .lib-card .lc-ic{width:30px;height:30px;flex:0 0 30px;font-size:17px;margin:0;border-radius:9px}
+#libPanel .lib-card .lc-nm{font-size:12px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#libPanel .lib-card .lc-ds,.lib-card .lc-tag{display:none}
+#libPanel .lib-card .lc-price{position:static;flex:0 0 auto;font-size:11px}
+#libPanel .lib-card .lib-star{position:static;order:-1;flex:0 0 auto;font-size:13px;padding-right:1px}
+/* 搜索框嵌入标题栏 */
+#libPanel .lib-head input#libSearch{flex:1;max-width:280px;margin-left:auto;font-size:11px;color:#6b4a24;background:#fffdf7;border:1px solid #e2cfac;border-radius:9px;padding:6px 10px;outline:none;transition:border-color .15s,box-shadow .15s}
+#libPanel .lib-head input#libSearch:focus{border-color:#5fb6c6;box-shadow:0 0 0 2px rgba(95,182,198,.18)}
+#libPanel .lib-head button{margin-left:0}
+/* 分类横排 chips */
+.lib-cats{display:flex;gap:6px;flex-wrap:wrap;padding:6px 0 1px}
+.lib-cat{font-size:11px;color:#9a6a2f;background:#fff4e2;border:1px solid #e6c896;border-radius:9px;padding:4px 11px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.lib-cat:hover{background:#f0d9ab}
+.lib-cat.on{color:#fff;background:linear-gradient(160deg,#e8b26e,#d99a4b);border-color:#c98a3c;box-shadow:0 2px 6px rgba(201,138,60,.25)}
 /* 商城/仓库切换 tab */
 #libPanel .lib-tabs{display:flex;gap:6px;margin-left:10px}
 #libPanel .lib-tab{font-size:11px;color:#9a6a2f;background:#fff4e2;border:1px solid #e6c896;border-radius:9px;padding:5px 12px;cursor:pointer;transition:all .15s}
@@ -773,11 +789,9 @@ body.wallpaper #walletHud,body.wallpaper #lifeView{display:none!important}
 <button class="done" onclick="exitEditSuite()" title="完成编辑">✓ 完成</button>
 </div>
 <div id="libPanel"><div class="lib-sticky">
-<div class="lib-head"><span class="lib-badge" onclick="toggleLibCollapse()" title="点这里收起/展开">🛍</span><h2 id="libTitle">🛍 商城</h2><span class="lib-count" id="libCount">—</span><div class="lib-tabs"><button class="lib-tab on" data-lt="shop" onclick="switchLibTab('shop')">🛍 商城</button><button class="lib-tab" data-lt="store" onclick="switchLibTab('store')">📦 仓库</button></div><button onclick="toggleLibCollapse()" title="收起面板">收起 ⌄</button></div>
-<div class="lib-tools" id="libTools"><input id="libSearch" type="text" placeholder="搜索家具 / 房间…" oninput="renderLibPanel()" autocomplete="off"></div>
-<div class="lib-hint" id="libHint">点家具 → 确认购买 → 扣钱后选位置摆放 · ★ 收藏</div>
+<div class="lib-head"><span class="lib-badge" onclick="toggleLibCollapse()" title="点这里收起/展开">🛍</span><h2 id="libTitle">🛍 商城</h2><span class="lib-count" id="libCount">—</span><div class="lib-tabs"><button class="lib-tab on" data-lt="shop" onclick="switchLibTab('shop')">🛍 商城</button><button class="lib-tab" data-lt="store" onclick="switchLibTab('store')">📦 仓库</button></div><input id="libSearch" type="text" placeholder="🔍 搜索家具 / 房间…" oninput="renderLibPanel()" autocomplete="off"><button onclick="toggleLibCollapse()" title="收起面板">收起 ⌄</button></div>
+<div class="lib-cats" id="libCats"></div>
 </div>
-<div id="libSpecials"></div>
 <div class="lib-grid" id="libGrid"></div>
 <div class="wh-list" id="libWarehouse" style="display:none"></div></div>
 <!-- 硬装设计面板：地板 / 墙面 / 墙布局 / 楼梯二楼 -->
@@ -3279,18 +3293,18 @@ function toggleLibPanel(on){
   libPanelEl.classList.toggle('on',on);
 }
 // 商城 / 仓库 双 tab（软装态底部面板）
-var libTab='shop';
+var libTab='shop',libCat='all';
+function setLibCat(c){libCat=c;renderLibPanel();}
 function switchLibTab(t){
   libTab=(t==='store')?'store':'shop';
   document.querySelectorAll('#libPanel .lib-tab').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-lt')===libTab);});
-  var shopTools=document.getElementById('libTools'),hint=document.getElementById('libHint'),title=document.getElementById('libTitle');
-  var grid=document.getElementById('libGrid'),specials=document.getElementById('libSpecials'),wh=document.getElementById('libWarehouse');
-  if(shopTools)shopTools.style.display=libTab==='shop'?'':'none';
+  var title=document.getElementById('libTitle');
+  var grid=document.getElementById('libGrid'),cats=document.getElementById('libCats'),wh=document.getElementById('libWarehouse');
   if(grid)grid.style.display=libTab==='shop'?'':'none';
-  if(specials)specials.style.display=libTab==='shop'?'':'none';
+  if(cats)cats.style.display=libTab==='shop'?'':'none';
   if(wh)wh.style.display=libTab==='store'?'':'none';
-  if(hint)hint.textContent=libTab==='shop'?'点家具 → 确认购买 → 扣钱后选位置摆放 · ★ 收藏':'仓库家具可免费取出摆放，或卖掉回血原价 ⅔';
   if(title)title.textContent=libTab==='shop'?'🛍 商城':'📦 仓库';
+  var si=document.getElementById('libSearch');if(si)si.style.display=libTab==='shop'?'':'none';
   var cnt=document.getElementById('libCount');
   if(cnt&&libTab==='store')cnt.textContent=(LIFE&&LIFE.warehouse?LIFE.warehouse.length:0)+' 件';
   renderLibPanel();
@@ -3455,37 +3469,30 @@ function renderLibPanel(){
   var grid=document.getElementById('libGrid');if(!grid)return;
   if(typeof libTab!=='undefined'&&libTab==='store'){if(typeof renderLibWarehouse==='function')renderLibWarehouse();return;}
   var si=document.getElementById('libSearch'),q=si?si.value.trim().toLowerCase():'';
-  function idsOf(rk){
-    return Object.keys(LIB_BY_ID).filter(function(id){
-      var d=LIB_BY_ID[id];if(LIB_HIDE[id]||d.room!==rk)return false;
-      if(!q)return true;
-      return (d.name+' '+id+' '+(ROOM_CN[d.room]||d.room)+' '+(LIB_DESC[id]||'')).toLowerCase().indexOf(q)>=0;
-    });
+  // 分类 chips：全部 / ★收藏 / ↺最近 / 各房间；一次点选即筛选，平铺不折叠
+  var CATS=[['all','全部 ▦'],['fav','★ 收藏'],['recent','↺ 最近']];
+  ROOM_ORDER.forEach(function(rk){CATS.push([rk,(ROOM_ICON[rk]||'◆')+' '+(ROOM_CN[rk]||rk)]);});
+  var cats=document.getElementById('libCats');
+  if(cats){
+    var ch='';
+    CATS.forEach(function(c){ch+='<button class="lib-cat'+(libCat===c[0]?' on':'')+'" onclick="setLibCat(\''+c[0]+'\')">'+c[1]+'</button>';});
+    cats.innerHTML=ch;
   }
-  function section(key,title,ids,icon,count){
-    if(!ids.length)return '';
-    var folded=!!libFold[key];
-    var h='<div class="lib-sec" onclick="toggleLibFold(\''+key+'\')"><span class="rs-ic">'+icon+'</span><span class="rs-nm">'+title+'</span><span class="rs-ct">'+(folded?'▸':'▾')+' '+ids.length+(count||' 件')+'</span></div>';
-    if(folded)return h;
-    ids.forEach(function(id){
-      var d=LIB_BY_ID[id],icon2=LIB_ICON[id]||BASE_ICON[id]||'◆';
-      var desc=LIB_DESC[id]||(ROOM_CN[d.room]||d.room)+' · 原有家具';
-      h+=_libCard(id,d.name,icon2,desc,'添加','');
-    });
-    return h;
+  // 先按分类取候选，再叠加搜索过滤；全部时按房间顺序，收藏/最近按各自顺序
+  var ids=[];
+  if(libCat==='fav'||libCat==='recent'){
+    ids=(libCat==='fav'?libPrefs.fav:libPrefs.recent).filter(function(id){return LIB_BY_ID[id]&&!LIB_HIDE[id];});
+  }else if(libCat==='all'){
+    ROOM_ORDER.forEach(function(rk){Object.keys(LIB_BY_ID).forEach(function(id){var d=LIB_BY_ID[id];if(!LIB_HIDE[id]&&d.room===rk)ids.push(id);});});
+  }else{
+    Object.keys(LIB_BY_ID).forEach(function(id){var d=LIB_BY_ID[id];if(!LIB_HIDE[id]&&d.room===libCat)ids.push(id);});
   }
-  var specials=document.getElementById('libSpecials'),sh='';
-  if(!q){
-    var fav=libPrefs.fav.filter(function(id){return LIB_BY_ID[id]&&!LIB_HIDE[id];});
-    var rec=libPrefs.recent.filter(function(id){return LIB_BY_ID[id]&&!LIB_HIDE[id];});
-    sh+=section('fav','★ 收藏',fav,'⭐','');
-    sh+=section('recent','↺ 最近使用',rec,'🕘','');
-  }
-  if(specials)specials.innerHTML=sh;
-  var html='',total=0;
-  ROOM_ORDER.forEach(function(rk){var ids=idsOf(rk);total+=ids.length;html+=section('room_'+rk,(ROOM_CN[rk]||rk),ids,(ROOM_ICON[rk]||'◆'),'');});
+  if(q)ids=ids.filter(function(id){var d=LIB_BY_ID[id];return (d.name+' '+id+' '+(ROOM_CN[d.room]||d.room)+' '+(LIB_DESC[id]||'')).toLowerCase().indexOf(q)>=0;});
+  var html='';
+  ids.forEach(function(id){var d=LIB_BY_ID[id],ic=LIB_ICON[id]||BASE_ICON[id]||'◆';html+=_libCard(id,d.name,ic,'','','');});
+  if(!ids.length)html='<div style="grid-column:1/-1;padding:24px;text-align:center;color:#a08460;font-size:12px">没有匹配的家具，换个分类或关键词试试</div>';
   grid.innerHTML=html;
-  var cnt=document.getElementById('libCount');if(cnt)cnt.textContent=(q?'匹配 '+total:'共 '+total+' 款')+' · 可折叠';
+  var cnt=document.getElementById('libCount');if(cnt)cnt.textContent=(q?'匹配 '+ids.length:'共 '+ids.length+' 款')+' · 点一下购买';
 }
 // 快速自动摆一件（保留旧双击习惯）
 function libQuickAdd(id){
