@@ -753,6 +753,10 @@ body.wallpaper #wallExit{display:block}
 .lf-btns{display:flex;gap:5px;justify-content:center;margin-top:8px}
 .lf-btns button{border:1px solid #dcc6a2;background:#fffaf0;border-radius:7px;width:30px;height:26px;cursor:pointer;font-size:13px}
 .lf-btns button:hover{background:#f0e2c8}
+.lf-btns button.ok{border-color:#9cc47f;background:#eef7e6}
+.lf-btns button.ok:hover{background:#dceec9}
+.lf-btns button.sell{border-color:#e0b478;background:#fff1d9}
+.lf-btns button.sell:hover{background:#ffe2b0}
 body.wallpaper #walletHud,body.wallpaper #lifeView{display:none!important}
 
 </style></head><body>
@@ -3123,6 +3127,7 @@ function captureState(){
     list:FURN.slice(),
     pos:FURN.map(function(f){return [f,f.x,f.z,f.rot,f.floor||0,f.w,f.d,f.h];}),
     lamps:FURN.map(function(f){return f.lamp?[f,!!f.lamp.on,f.lamp.manual]:null;}),
+    warehouse:(typeof LIFE!=='undefined'&&LIFE.warehouse)?LIFE.warehouse.map(function(w){return Object.assign({},w);}):null,
     viewFloor:viewFloor,bmFloor:bmFloor,curFloor:curFloor
   };
 }
@@ -3155,11 +3160,14 @@ function restoreState(st){
     var _c=f.lamp.on?1:0.2;f.lamp.bulb.material.color.setRGB(_c,_c*0.82,_c*0.55);
   });
   SHELL_CFG=bmClone(st.shell);buildShell();
+  if(st.warehouse&&typeof LIFE!=='undefined')LIFE.warehouse=st.warehouse.map(function(w){return Object.assign({},w);});
   viewFloor=st.viewFloor;bmFloor=st.bmFloor;curFloor=st.curFloor;
   if(typeof updateFloorBtn==='function')updateFloorBtn();
   if(typeof tickFurnFloorVisible==='function')tickFurnFloorVisible();
   if(typeof syncRoomGrid==='function')syncRoomGrid();
   if(typeof renderLibPanel==='function')renderLibPanel();
+  if(typeof renderLibWarehouse==='function')renderLibWarehouse();
+  if(typeof renderLife==='function')renderLife();
   if(editing&&FURN.indexOf(editing)<0)editing=null;
   showEditCells(editing);highlight(hover);updateHud();
 }
@@ -3357,7 +3365,7 @@ function libDragStart(e,id){
   if(e&&e.dataTransfer){e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='copy';}
   if(!softEdit)enterEdit(null);
 }
-var pendingPlaceId=null,pendingPaid=false,placeGhost=null,furnPickerMode=false;
+var pendingPlaceId=null,pendingPaid=false,pendingWarehouseIdx=-1,placeGhost=null,furnPickerMode=false;
 var placePlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),placePt=new THREE.Vector3();
 // 放置预览复用单个网格：只改颜色/尺寸/位置，避免每次 mousemove 重建几何体与材质
 var _placeGeo=new THREE.PlaneGeometry(1,1),_placeMatOk=new THREE.MeshBasicMaterial({color:0x5fe08a,transparent:true,opacity:0.44,side:THREE.DoubleSide,depthWrite:false}),_placeMatNo=new THREE.MeshBasicMaterial({color:0xff6b5a,transparent:true,opacity:0.44,side:THREE.DoubleSide,depthWrite:false});
@@ -3395,7 +3403,7 @@ function beginPlace(id){
   pendingPlaceId=id;pendingPaid=true;   // 单击路径已在 shopBeginPlace 里付过钱
   showToast('📍','放置「'+LIB_BY_ID[id].name+'」','移到屋里点一下：绿=可放，红=被占；Esc 取消',false);
 }
-function cancelPlace(){pendingPlaceId=null;clearPlaceGhost();showToast('✕','已取消放置','',false);}
+function cancelPlace(){pendingPlaceId=null;pendingPaid=false;pendingWarehouseIdx=-1;clearPlaceGhost();showToast('✕','已取消放置','家具仍在仓库',false);}
 // ---- 购买确认：任何从商城拿家具的动作都要先确认扣钱，防误触乱花钱 ----
 var buyConfirmId=null,buyConfirmNext=null;
 function askBuyFurn(id,next){
@@ -3422,13 +3430,25 @@ function confirmBuyOk(){
     showToast('💰','钱不够','先去打工或领零花钱',false);closeBuyConfirm();return;
   }
   closeBuyConfirm();
-  showToast('🛍','购买成功','−'+pr+' 元 · APP选择摆放位置',false);
-  if(typeof next==='function')next();
+  if(typeof next==='function'){next();return;}   // 回调自行负责入库/放置提示，避免双 toast
+  showToast('🛍','购买成功','−'+pr+' 元',false);
 }
-// 商城卡片点击：先确认购买，通过后再进入选位放置
-function shopBeginPlace(id){askBuyFurn(id,function(){beginPlace(id);});}
-// 商城双击：先确认购买，通过后直接自动摆放
-function shopQuickAdd(id){askBuyFurn(id,function(){libQuickAdd(id);});}
+// 购买成功后统一入仓库（confirmBuyOk 已扣过钱，这里只入库，绝不重复扣款）
+function addBoughtToWarehouse(id){
+  var d=LIB_BY_ID[id];if(!d)return;
+  var pr=furnPrice(id);
+  if(typeof LIFE==='undefined'||!LIFE.warehouse)return;
+  LIFE.warehouse.push({id:id,n:d.name,ic:(LIB_ICON[id]||BASE_ICON[id]||'🪑'),price:pr});
+  recordRecent(id);
+  showToast('📦','已买下，放进仓库',d.name+' · −'+pr+' 元 · 到仓库点「取出摆放」',false);
+  lifeSave();
+  if(typeof renderLibWarehouse==='function')renderLibWarehouse();
+  if(typeof renderLife==='function')renderLife();
+}
+// 商城卡片点击：确认购买后直接进仓库（不再进入选位放置）
+function shopBeginPlace(id){askBuyFurn(id,function(){addBoughtToWarehouse(id);});}
+// 双击兼容：同样进仓库
+function shopQuickAdd(id){askBuyFurn(id,function(){addBoughtToWarehouse(id);});}
 function commitPlace(cx,cy){
   if(!pendingPlaceId)return;
   var cell=placeCellFromScreen(cx,cy);
@@ -3436,11 +3456,11 @@ function commitPlace(cx,cy){
     showToast('⛔','这里放不下','换个绿色格子，或 Esc 取消',false);return;
   }
   var id=pendingPlaceId;
-  // 拖拽路径尚未付款：先确认购买，回调里再真正落地
+  // 拖拽路径尚未付款：确认后同样进仓库（confirmBuyOk 已扣钱，不再重复扣）
   if(!pendingPaid){
     askBuyFurn(id,function(){
-      if(!spendSmart(furnPrice(id),'买家具·'+(LIB_BY_ID[id]?LIB_BY_ID[id].name:id))){showToast('💰','钱不够','先去打工或领零花钱',false);return;}
-      pendingPaid=true;doCommitPlace(id,cell);
+      pendingPlaceId=null;pendingPaid=false;clearPlaceGhost();
+      addBoughtToWarehouse(id);
     });
     return;
   }
@@ -3449,10 +3469,20 @@ function commitPlace(cx,cy){
 function doCommitPlace(id,cell){
   unifiedSnapshot();
   var f=spawnLibFurn(id,[cell.gx,cell.gz],true,viewFloor);
-  pendingPlaceId=null;pendingPaid=false;clearPlaceGhost();
-  if(f){recordRecent(id);enterEdit(f);
+  var fromWh=pendingWarehouseIdx;
+  pendingPlaceId=null;pendingPaid=false;pendingWarehouseIdx=-1;clearPlaceGhost();
+  if(f){
+    if(fromWh>=0&&typeof LIFE!=='undefined'&&LIFE.warehouse&&LIFE.warehouse[fromWh]){
+      LIFE.warehouse.splice(fromWh,1);lifeSave();
+      if(typeof renderLibWarehouse==='function')renderLibWarehouse();
+      if(typeof renderLife==='function')renderLife();
+    }
+    recordRecent(id);enterEdit(f);
     if(typeof camAim!=='undefined')camAim={el:58,az:18,zoom:1.15,tx:f.x,ty:0.4,tz:f.z};
-    fxAtFurn(f);showToast('🪑','已放置「'+f.name+'」','可拖动 / 旋转 / Ctrl+D 复制',false);}
+    fxAtFurn(f);showToast('🪑','已放置「'+f.name+'」','可拖动 / 旋转 / Ctrl+D 复制',false);
+  }else if(fromWh>=0){
+    showToast('📦','这里放不下','家具仍在仓库，换个位置',false);
+  }
 }
 function _libCard(id,name,icon,desc,tag,cls){
   var fav=libPrefs.fav.indexOf(id)>=0,pr=furnPrice(id);
@@ -4491,11 +4521,28 @@ window.addEventListener('mousemove',function(e){
 window.addEventListener('mouseup',function(e){if(building&&bmDrag)bmUp(e);},true);
 // 建造态：右键拖动仍转视角（沿用已有视角逻辑，这里不拦截 contextmenu，只避免误触动作菜单）
 
+// 删除家具 = 收进仓库（不再永久消失），可从仓库再次取出摆放或卖掉
+function returnFurnToWarehouse(f){
+  if(!f||typeof LIFE==='undefined'||!LIFE.warehouse)return false;
+  var baseId=f.baseId||f.id;
+  if(!LIB_BY_ID[baseId])baseId=f.id;
+  if(!LIB_BY_ID[baseId])return false;
+  LIFE.warehouse.push({id:baseId,n:f.name,ic:(LIB_ICON[baseId]||BASE_ICON[baseId]||'🪑'),price:furnPrice(baseId)});
+  return true;
+}
 function delCurrentFurn(){
   if(!editing)return;
   unifiedSnapshot();
-  var nm=editing.name;removeLibFurn(editing);
-  setAct('已移除 <span class="on">'+nm+'</span> · Ctrl+Z 可撤销');
+  var f=editing,nm=f.name;
+  var ok=returnFurnToWarehouse(f);
+  removeLibFurn(f);
+  if(ok){
+    lifeSave();
+    if(typeof renderLibWarehouse==='function')renderLibWarehouse();
+    if(typeof renderLife==='function')renderLife();
+  }
+  setAct('已把 <span class="on">'+nm+'</span> 收进仓库 · Ctrl+Z 可撤销');
+  showToast('📦',ok?'已收进仓库':'已移除',nm+(ok?' · 到仓库可再次取出摆放':''),false);
 }
 function saveEdit(){exitEdit(true);}
 function cancelEdit(){exitEdit(false);}
@@ -6241,6 +6288,17 @@ function harvestPlot(i){
  recordLife('收获','冰箱里多了 '+c.y+' 个'+c.n+'。','farm',false,false);
  lifeSave();renderLife();
 }
+// 收获第三去向：直接卖——按市场价全价卖进家钱包（稳、即时，对比托它卖菜的随机小金库）
+function sellHarvestDirect(i){
+ var p=LIFE.farm[i];if(!p)return;
+ var c=CROPS[p.crop];if(!c)return;
+ if(p.g<c.h*LIFE_HOUR_MS){showToast('🌱','还没熟','',false);return;}
+ var money=c.y*c.price;
+ LIFE.farm[i]=null;earn('home',money,'直接卖菜·'+c.n);
+ showToast('💰','直接卖了',c.n+' ×'+c.y+' → +'+money+' 元进家钱包',false);
+ recordLife('直接卖菜','把 '+c.y+' 个'+c.n+' 直接卖了，稳赚 '+money+' 元。','farm',false,false);
+ lifeSave();renderLife();
+}
 // 种植生长：按绝对时间戳结算，关游戏/切后台期间也照真实时间走（与打工/外出一致）。
 // 每格记 growAt=上次结算时刻；本次把 [growAt,now] 与「浇水后24h窗口」求交集，只累计有水的时段。
 // 雨天全程有效。旧存档无 growAt 则从本次开始计时，不追补历史（合理）。
@@ -6295,22 +6353,13 @@ function orderTakeout(i){
 
 // ---- 仓库 / 家具库 ----
 function buyFurnToWarehouse(id){
- var d=LIB_BY_ID[id];if(!d)return;
- // 统一走购买确认（防误触），确认扣钱后再进仓库
- if(typeof askBuyFurn==='function'){
-   askBuyFurn(id,function(){
-     var pr=furnPrice(id);
-     if(!spendSmart(pr,'买家具·'+d.name)){showToast('💰','钱不够','先去打工',false);return;}
-     LIFE.warehouse.push({id:id,n:d.name,ic:(LIB_ICON[id]||'🪑'),price:pr});
-     showToast('📦','放进仓库',d.name+' · −'+pr+' 元',false);lifeSave();renderLife();
-     if(typeof renderLibWarehouse==='function')renderLibWarehouse();
-   });
-   return;
- }
+ // 统一走购买确认（防误触），confirmBuyOk 已扣钱，回调只入库不重复扣款
+ if(typeof askBuyFurn==='function'){askBuyFurn(id,function(){addBoughtToWarehouse(id);});return;}
+ if(!LIB_BY_ID[id])return;
  var pr=furnPrice(id);
- if(!spendSmart(pr,'买家具·'+d.name)){showToast('💰','钱不够','先去打工',false);return;}
- LIFE.warehouse.push({id:id,n:d.name,ic:(LIB_ICON[id]||'🪑'),price:pr});
- showToast('📦','放进仓库',d.name+' · −'+pr+' 元',false);lifeSave();renderLife();
+ if(!spendSmart(pr,'买家具·'+id)){showToast('💰','钱不够','先去打工',false);return;}
+ LIFE.warehouse.push({id:id,n:LIB_BY_ID[id].name,ic:(LIB_ICON[id]||'🪑'),price:pr});
+ showToast('📦','放进仓库',LIB_BY_ID[id].name+' · −'+pr+' 元',false);lifeSave();renderLife();
 }
 function sellWarehouse(i){
  var f=LIFE.warehouse[i];if(!f)return;
@@ -6319,12 +6368,13 @@ function sellWarehouse(i){
  showToast('💰','卖掉了',f.n+' +'+back+' 元（原价 ⅔）',false);lifeSave();renderLife();
  if(typeof renderLibWarehouse==='function')renderLibWarehouse();
 }
+// 从仓库取出选位：pendingWarehouseIdx 记住来源索引，落地成功才真正出库
 function placeFromWarehouse(i){
  var f=LIFE.warehouse[i];if(!f)return;
- var placed=spawnLibFurn(f.id,null,true,viewFloor);
- if(!placed){showToast('📦','放不下','屋里暂时没空位',false);return;}
- LIFE.warehouse.splice(i,1);showToast('🪑','摆好了',f.n,false);lifeSave();renderLife();
- if(typeof renderLibWarehouse==='function')renderLibWarehouse();
+ if(!LIB_BY_ID[f.id]){showToast('📦','无法摆放','这件家具暂无模型',false);return;}
+ pendingWarehouseIdx=i;
+ beginPlace(f.id);   // 进入鼠标选位：绿=可放，红=被占；Esc 取消则仍留在仓库
+ showToast('📍','摆放「'+f.n+'」','移到屋里点绿格放下；Esc 取消（家具仍在仓库）',false);
 }
 
 // ---- 面板 ----
@@ -6415,7 +6465,8 @@ function farmView(){
    h+='<div class="lf-plot'+(wet?'':' dry')+'"><div class="lf-pic">'+c.ic+'</div><div class="lf-pl">'+c.n+' · '+st+'</div>'+
     '<div class="lf-eta">'+eta+'</div>'+
     '<div class="lf-mini"><i style="width:'+pct+'%"></i></div>'+
-    '<div class="lf-btns"><button onclick="waterPlot('+i+')" title="浇水">💧</button><button onclick="fertPlot('+i+')" title="施肥 6 元">🌿</button><button onclick="harvestPlot('+i+')" title="收获">🧺</button></div></div>';
+    '<div class="lf-btns"><button onclick="waterPlot('+i+')" title="浇水">💧</button><button onclick="fertPlot('+i+')" title="施肥 6 元">🌿</button><button class="ok" onclick="harvestPlot('+i+')" title="收获进冰箱">🧺</button>'+
+    (pct>=100?'<button class="sell" onclick="sellHarvestDirect('+i+')" title="直接卖 +'+(c.y*c.price)+' 元（家钱包）">💰</button>':'')+'</div></div>';
   }
  }
  h+='</div><div class="lf-sechead">播种（买种子 → 自动放第一块空地）</div><div class="lf-grid seeds">';
