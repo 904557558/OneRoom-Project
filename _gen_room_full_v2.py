@@ -11,6 +11,12 @@ GLTF = open(os.path.join(ROOT, 'GLTFLoader.js'), encoding='utf-8').read()
 SHEET_B64 = 'data:image/webp;base64,' + base64.b64encode(
     open(os.path.join(ROOT, '_sheet_q78.webp'), 'rb').read()).decode()
 
+# 外出场景插画：咖啡厅 / 看电影（512×512 webp，内嵌，供外出场景卡展示）
+def _out_img(name):
+    p = os.path.join(ROOT, '_out_' + name + '.b64')
+    return 'data:image/webp;base64,' + open(p, encoding='utf-8').read() if os.path.exists(p) else ''
+OUT_IMG = {'cafe': _out_img('cafe'), 'movie': _out_img('movie')}
+
 # 新合集：23 个默认槽位 + 10 个「装修可选库」家具，统一从 glb_new 读取并内联
 GLBS = {}
 for fn in ['fridge','stove','bed','table','chair','sofa','sink','dining','toilet','washbasin',
@@ -684,6 +690,20 @@ body.wallpaper #wallExit{display:block}
 #walletHud .wh-ic{font-size:15px}
 #walletHud .wh-lab{color:#a08a6a;font-size:11px}
 #walletHud b{font-size:16px;color:#b5761f;min-width:22px;text-align:right}
+/* 外出场景卡：大肥鱼在户外时显示对应插画+地点+倒计时，回家自动隐藏 */
+#outingCard{position:absolute;right:14px;top:60px;z-index:7;width:198px;display:none;flex-direction:column;gap:0;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,rgba(255,251,242,.96),rgba(243,229,205,.96));border:1px solid #e6d3ae;box-shadow:0 6px 20px rgba(120,80,30,.22)}
+#outingCard.on{display:flex;animation:oc-in .35s ease}
+@keyframes oc-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+#outingCard .oc-pic{width:100%;height:132px;object-fit:cover;display:block;background:linear-gradient(135deg,#dce9f5,#f3e6cd)}
+#outingCard .oc-emoji{width:100%;height:92px;display:flex;align-items:center;justify-content:center;font-size:52px;background:linear-gradient(135deg,#e8f2fb,#f7ead2)}
+#outingCard .oc-body{padding:8px 11px 10px}
+#outingCard .oc-t{font-size:13px;font-weight:700;color:#7a4d20;display:flex;align-items:center;gap:5px}
+#outingCard .oc-t .dot{width:7px;height:7px;border-radius:50%;background:#57b56a;box-shadow:0 0 0 3px rgba(87,181,106,.18);animation:oc-pulse 1.8s infinite}
+@keyframes oc-pulse{50%{opacity:.45}}
+#outingCard .oc-sub{font-size:11px;color:#9c8460;margin-top:3px}
+#outingCard .oc-bar{height:5px;border-radius:4px;background:#e9dcc0;margin-top:8px;overflow:hidden}
+#outingCard .oc-bar i{display:block;height:100%;background:linear-gradient(90deg,#7fc98a,#4fae7a);border-radius:4px}
+body.wallpaper #outingCard{display:none!important}
 #walletHud .wh-sep{width:1px;height:15px;background:#dcc6a2;margin:0 4px}
 #lifeView{position:absolute;inset:0;z-index:26;display:none;align-items:center;justify-content:center;background:rgba(50,34,18,.44);backdrop-filter:blur(5px)}
 #lifeView.on{display:flex}
@@ -879,6 +899,7 @@ body.wallpaper #walletHud,body.wallpaper #lifeView{display:none!important}
   <button id="btnFurnPicker" onclick="toggleFurnPicker()" title="滴管复制家具，快捷键 I">◈</button>
   <button class="del" onclick="delCurrentFurn()" title="删除，快捷键 Del">🗑</button>
 </div>
+<div id="outingCard"><div id="ocVisual"></div><div class="oc-body"><div class="oc-t"><span class="dot"></span><span id="ocName">外出中</span></div><div class="oc-sub" id="ocSub">它正在外面玩</div><div class="oc-bar"><i id="ocBar"></i></div></div></div>
 <div id="toast"><div class="ti" id="toasti"></div><div class="tt" id="toastt"></div><div class="tb" id="toastb"></div></div>
 <div id="buyConfirm"><div class="bc-card"><div class="bc-ic" id="bcIc">🪑</div><div class="bc-title">确认购买这件家具？</div><div class="bc-name" id="bcName">家具</div><div class="bc-price" id="bcPrice">¥0</div><div class="bc-bal" id="bcBal">钱包余额 ¥0</div><div class="bc-btns"><button class="bc-cancel" onclick="closeBuyConfirm()">取消</button><button class="bc-ok" id="bcOk" onclick="confirmBuyOk()">确认购买</button></div></div></div>
 <div id="hotbar">
@@ -1159,6 +1180,7 @@ body.wallpaper #walletHud,body.wallpaper #lifeView{display:none!important}
 <script>__GLTF__</script>
 <script>
 var SHEET_SRC='__SHEET__', FURN=__FURN__, GLB_DATA=__GLBS__, LIB_FURN=__LIB__, BASE_LIB=__BASELIB__;
+var OUT_IMG=__OUTIMG__;   // 外出场景插画 {cafe,movie}
 var stage=document.getElementById('stage');
 var scene=new THREE.Scene();scene.background=new THREE.Color(0xefe3c9);
 var W=stage.clientWidth||960,H=stage.clientHeight||540;
@@ -4925,6 +4947,12 @@ function poolOf(f){
   return ACT_POOL[f.id]||['idle_breath'];
 }
 function openActMenu(f,cx,cy){
+  // 人不在家：不弹屋内家具动作菜单，直接提示（彻底杜绝户外时的屋内操作）
+  if(typeof outingAway==='function'&&outingAway()){
+    showToast('🎡','已经在户外游玩了','它现在不在家，等它回来再指挥屋里的事',false);
+    log('它在户外游玩，屋内家具暂时不能操作','sys');
+    return;
+  }
   var pool=poolOf(f);
   // 单一用途家具也照常弹圆轮（和多功能一致），不再直接执行
   menuFurn=f;
@@ -5265,6 +5293,14 @@ function pushEvent(title,body,src){
 }
 function command(f,src,demand,seg){
   src=src||'human';
+  // 大肥鱼在户外游玩时，屋里没人：一切屋内活动一律不能操作（右键家具/状态卡/自主日程）
+  if(typeof outingAway==='function'&&outingAway()){
+    if(src==='human'){
+      showToast('🎡','已经在户外游玩了','它现在不在家，等它回来再操作屋里的事',false);
+      log('它正在户外游玩，屋内活动暂时不能操作','sys');
+    }
+    return false;
+  }
   closeActMenu();
   drag=false;dom.classList.remove('drag');
   // 灯开关：原地即时切换，不寻路、不进动作状态
@@ -5605,6 +5641,12 @@ window.addEventListener('beforeunload',function(){saveGame(true);});
 // P1：状态卡一键派发（沿用需求驱动的去处，饱食走食物链）
 var NEED_TIP={hunger:'填饱肚子',thirst:'补水',energy:'休息一会',mood:'放松心情',hygiene:'去清洁'};
 function dispatchNeed(k){
+  if(typeof outingAway==='function'&&outingAway()){
+    showToast('🎡','已经在户外游玩了','它现在不在家，等回来再派它做事',false);
+    log('它在户外游玩，屋内活动暂时不能操作','sys');
+    needChain=[];
+    return;
+  }
   var bases=[];
   if(k==='hunger'){
     // 一键连串：按背包状态排好「取食材→做菜→吃饭」整条链，先派第一站
@@ -6222,10 +6264,31 @@ function startOuting(id,sellItems){
   showToast('🎡','它出门了',def.n+' · 约 '+fmtDur(def.h*LIFE_HOUR_MS)+'回来',false);
  }
  leaveHomeNow();
- log('出门去了：'+def.n,'out');lifeSave();renderLife();
+ log('出门去了：'+def.n,'out');lifeSave();renderLife();renderOutingCard();
 }
 // 外出中：大肥鱼不在屋里。统一判定，供角色显隐/自主日程/日志分流使用。
 function outingAway(){return !!(typeof LIFE!=='undefined'&&LIFE.outing&&LIFE.outing.active);}
+// 外出场景卡：有插画(cafe/movie)显示大图，其他地点显示大 emoji；每秒刷倒计时与进度
+var _ocLastId=null;
+function renderOutingCard(){
+  var card=document.getElementById('outingCard');if(!card)return;
+  var a=(typeof LIFE!=='undefined'&&LIFE.outing)?LIFE.outing.active:null;
+  if(!a){card.classList.remove('on');_ocLastId=null;return;}
+  card.classList.add('on');
+  if(_ocLastId!==a.id){
+    _ocLastId=a.id;
+    var vis=document.getElementById('ocVisual'),img=OUT_IMG[a.id];
+    if(img)vis.innerHTML='<img class="oc-pic" src="'+img+'" alt="'+a.n+'">';
+    else{
+      var pl=null;PLACES.forEach(function(x){if(x.id===a.id)pl=x;});
+      vis.innerHTML='<div class="oc-emoji">'+(pl?pl.ic:'🎡')+'</div>';
+    }
+    var nm=document.getElementById('ocName');if(nm)nm.textContent=a.n;
+  }
+  var pct=Math.max(0,Math.min(100,(Date.now()-a.start)/(a.end-a.start)*100));
+  var bar=document.getElementById('ocBar');if(bar)bar.style.width=pct+'%';
+  var sub=document.getElementById('ocSub');if(sub)sub.textContent='还剩约 '+fmtDur(Math.max(0,a.end-Date.now()))+' 回来';
+}
 function lifeTickOuting(now){
  var o=LIFE.outing;
  if(!o.active)return;
@@ -6264,7 +6327,7 @@ function lifeTickOuting(now){
  o.visits[a.id]=(o.visits[a.id]||0)+1;o.lastResult=result;o._outAt=0;
  pushEvent('🐟 外出归来',a.n+(result.earn?' · 卖菜 +'+result.earn+' 元':''),'sys');
  log('回到家了：'+a.n+(result.ev?' · '+result.ev:''),'out');
- lifeSave();renderLife();
+ lifeSave();renderLife();renderOutingCard();
 }
 function sellDraftAdj(k,d){var cur=sellDraft[k]||0,max=LIFE.fridge[k]||0;sellDraft[k]=Math.max(0,Math.min(max,cur+d));renderLife();}
 function doSellOuting(){startOuting('market',sellDraft);sellDraft={};}
@@ -6505,7 +6568,7 @@ var lifeTickAcc=0;
 function lifeTick(sec){
  var now=Date.now();
  try{if(typeof claimDaily==='function')claimDaily();}catch(e){}  // 上线/跨零点自动领每日10元（幂等）
- lifeTickJob(now);lifeTickOuting(now);lifeTickFarm(now);
+ lifeTickJob(now);lifeTickOuting(now);lifeTickFarm(now);renderOutingCard();
  lifeTickAcc+=sec;
  if(lifeTickAcc>=5){lifeTickAcc=0;var v=document.getElementById('lifeView');if(v&&v.classList.contains('on'))renderLife();}
 }
@@ -6638,7 +6701,8 @@ loop();
 HTML = (HTML.replace('__THREE__', THREE).replace('__GLTF__', GLTF)
         .replace('__SHEET__', SHEET_B64).replace('__FURN__', furn_json)
         .replace('__GLBS__', glb_json).replace('__LIB__', lib_json)
-        .replace('__BASELIB__', base_lib_json))
+        .replace('__BASELIB__', base_lib_json)
+        .replace('__OUTIMG__', json.dumps(OUT_IMG, ensure_ascii=False)))
 OUT = os.path.join(ROOT, 'room_full_layout.html')
 open(OUT, 'w', encoding='utf-8').write(HTML)
 print('written', OUT, round(len(HTML)/1024/1024, 2), 'MB', 'furn', len(FURN))
