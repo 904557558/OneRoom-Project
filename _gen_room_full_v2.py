@@ -6,10 +6,11 @@ ROOT = 'Z:/WorkBuddy/yijianwu-game'
 THREE = open(os.path.join(ROOT, 'three.min.js'), encoding='utf-8').read()
 GLTF = open(os.path.join(ROOT, 'GLTFLoader.js'), encoding='utf-8').read()
 
-# 完整 V19 精灵表（30段×36帧，24列）内联，恢复全部动作姿态
-# 精细原图 5184×9936 = 216px/帧（旧 small 版仅 128px/帧，放大发虚）；重编码 q78 控体积
+# 完整 V19 精灵表 + 扩建动作（37段×36帧，24列）内联，恢复全部动作姿态
+# 精细原图 5184×12312 = 216px/帧；q79 = 原1104帧字节级保留 + 新增7段(轻快记录/余额6档)
+# 新增段用 V20 同款算法(SCALE=0.53 + 脚底对齐199)，人物大小与原有段完全一致
 SHEET_B64 = 'data:image/webp;base64,' + base64.b64encode(
-    open(os.path.join(ROOT, '_sheet_q78.webp'), 'rb').read()).decode()
+    open(os.path.join(ROOT, '_sheet_q79.webp'), 'rb').read()).decode()
 
 # 外出场景插画：咖啡厅 / 看电影（512×512 webp，内嵌，供外出场景卡展示）
 def _out_img(name):
@@ -2216,12 +2217,14 @@ dayNow.ai=dayGoal.ai;dayNow.di=dayGoal.di;dayNow.lamp=dayGoal.lamp;
 dayNow.amb.copy(dayGoal.amb);dayNow.dir.copy(dayGoal.dir);dayNow.bg.copy(dayGoal.bg);dayNow.tint.copy(dayGoal.tint);
 
 // ===== 角色动作系统（V19 30段，与主原型一致）=====
-var ACT_SEG={take_fridge:[0,36],drink_shake:[36,36],cook_toss:[72,36],cook_noodle:[108,36],cook_pull:[144,36],cook_salt:[180,36],eat_white:[216,36],eat_lunch:[252,36],eat_hotpot:[288,36],eat_crab:[324,36],sleep_nap:[360,36],sit_hum:[396,36],pc_game:[432,36],pc_code:[468,36],phone_scroll:[432,36],read_tidy:[504,36],wash_dishes:[540,36],wash_face:[576,36],wash_brush:[612,36],mirror_look:[648,36],mirror_pony:[684,36],mirror_bangs:[720,36],plant_flower:[756,36],plant_pick:[792,36],plant_bloom:[828,36],idle_breath:[864,36],idle_look:[900,36],idle_doze:[936,36],walk_run:[972,36],walk_space:[1008,36],back_spin:[1044,36],wave_hand:[1068,36],bathe:[576,36],lamp_toggle:[1068,36]};
+var ACT_SEG={take_fridge:[0,36],drink_shake:[36,36],cook_toss:[72,36],cook_noodle:[108,36],cook_pull:[144,36],cook_salt:[180,36],eat_white:[216,36],eat_lunch:[252,36],eat_hotpot:[288,36],eat_crab:[324,36],sleep_nap:[360,36],sit_hum:[396,36],pc_game:[432,36],pc_code:[468,36],phone_scroll:[432,36],read_tidy:[504,36],wash_dishes:[540,36],wash_face:[576,36],wash_brush:[612,36],mirror_look:[648,36],mirror_pony:[684,36],mirror_bangs:[720,36],plant_flower:[756,36],plant_pick:[792,36],plant_bloom:[828,36],idle_breath:[864,36],idle_look:[900,36],idle_doze:[936,36],walk_run:[972,36],walk_space:[1008,36],back_spin:[1044,36],wave_hand:[1068,36],bathe:[576,36],lamp_toggle:[1068,36],
+ // 扩建7段（轻快记录 + 余额6档，帧1104起，与原有段同款缩放/脚底对齐）
+ write_note:[1104,36],bal_empty:[1140,36],bal_frown:[1176,36],bal_pouch:[1212,36],bal_jingle:[1248,36],bal_normal:[1284,36],bal_full:[1320,36]};
 var ACT_DUR=240, ACT_STEP=6, IDLE_STEP=10, IDLE_GAP=360;
 var ACT_POOL={
   fridge:['take_fridge'], sink:['drink_shake'], stove:['cook_toss','cook_noodle','cook_pull','cook_salt'],
   dining:['eat_white','eat_lunch','eat_hotpot','eat_crab'],
-  computer:['pc_game','pc_code'], shelf:['read_tidy'],
+  computer:['pc_game','pc_code'], shelf:['read_tidy','write_note'],
   washbasin:['wash_dishes','wash_face','wash_brush'], mirror:['mirror_look','mirror_pony','mirror_bangs'],
   plant:['plant_flower','plant_pick','plant_bloom'], plant2:['plant_flower','plant_pick','plant_bloom'],
   chairL:['sit_hum'],chairR:['sit_hum'],pcChair:['sit_hum'],sofa:['sit_hum','phone_scroll'],
@@ -2259,7 +2262,23 @@ function mostUrgentNeed(){
   });
   return low;
 }
-var IDLE_ACTION_POOL=['idle_look','sit_hum','idle_doze'];
+// 待机动作池：东张西望 / 坐着哼歌 / 打瞌睡 / 轻快记录(写日记)；金额动作按小金库余额档位随机插入
+var IDLE_ACTION_POOL=['idle_look','sit_hum','idle_doze','write_note'];
+// 小金库余额档位 -> 余额动作段（按大肥鱼自己的零花钱展示，非家钱包）
+function balanceIdleSeg(){
+  var c=(typeof LIFE!=='undefined'&&LIFE.pet)?Math.floor(LIFE.pet.coins||0):0;
+  if(c<=0)return 'bal_empty';        // 分文不剩
+  if(c<10)return 'bal_pouch';        // 袋空如洗
+  if(c<30)return 'bal_frown';        // 数金皱眉（还不够 goals 目标）
+  if(c<100)return 'bal_normal';      // 钱袋如常
+  if(c<300)return 'bal_jingle';      // 金袋叮当
+  return 'bal_full';                 // 钱袋满溢
+}
+// 抽待机段：约 1/5 概率展示当前余额动作，其余从基础池随机
+function pickIdleSeg(){
+  if(Math.random()<0.2)return balanceIdleSeg();
+  return IDLE_ACTION_POOL[Math.floor(Math.random()*IDLE_ACTION_POOL.length)];
+}
 var SHEET_COLS=24, FW=216, FH=216;   // 精细原图 216px/帧：放大不糊（旧版 128px 发虚）
 var sheetImg=new Image(), sheetReady=false;
 sheetImg.onload=function(){sheetReady=true;drawPet(currentFrame(!!target));};
@@ -2323,14 +2342,15 @@ function animTick(moving){
     if(anim.idlePause<=0){anim.idleSeg='idle_breath';anim.idleClock=0;anim.idleNext=IDLE_GAP;}
     return;
   }
-  anim.idleSeg=IDLE_ACTION_POOL[Math.floor(Math.random()*IDLE_ACTION_POOL.length)];
+  anim.idleSeg=pickIdleSeg();
   anim.idleClock=0;anim.idlePause=36*IDLE_STEP;
 }
 var ACT_CN={take_fridge:'翻找吃的',drink_shake:'喝饮料',cook_toss:'抛锅',cook_noodle:'煮面',cook_pull:'甩面',cook_salt:'撒盐',
   eat_white:'吃白饭',eat_lunch:'吃便当',eat_hotpot:'涮火锅',eat_crab:'吃大闸蟹',sleep_nap:'小憩',sit_hum:'坐着哼歌',
   pc_game:'打游戏',pc_code:'写代码',phone_scroll:'刷手机',read_tidy:'看书',wash_dishes:'洗碗',wash_face:'洗脸',wash_brush:'刷牙',
   mirror_look:'照镜子',mirror_pony:'扎马尾',mirror_bangs:'剪刘海',plant_flower:'包花',plant_pick:'摘花',plant_bloom:'赏花',
-  idle_breath:'发呆',idle_look:'东张西望',idle_doze:'打瞌睡',bathe:'冲了个澡',lamp_toggle:'开关灯'};
+  idle_breath:'发呆',idle_look:'东张西望',idle_doze:'打瞌睡',bathe:'冲了个澡',lamp_toggle:'开关灯',
+  write_note:'写日记',bal_empty:'钱包空空',bal_pouch:'囊中羞涩',bal_frown:'数钱发愁',bal_jingle:'钱袋叮当',bal_normal:'清点钱袋',bal_full:'钱袋满溢'};
 function startAction(f,src,demand,seg){
   var pool=poolOf(f);
   anim.actSeg=(seg&&pool.indexOf(seg)>=0)?seg:pool[Math.floor(Math.random()*pool.length)];
