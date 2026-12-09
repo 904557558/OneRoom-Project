@@ -43,3 +43,14 @@
 !/yijianwu-desktop/modeler-app/main.js
 !/yijianwu-desktop/modeler-app/preload.js
 !/yijianwu-desktop/modeler-app/package.json
+
+# ---- 放行：游戏插件（PvZ / 愤怒小鸟，含 vendor 本体）----
+!/yijianwu-desktop/plugins/
+/yijianwu-desktop/plugins/*
+!/yijianwu-desktop/plugins/pvz-fish/
+!/yijianwu-desktop/plugins/angrybirds-fish/
+
+# ---- 放行：最新安装包（仅 exe，不含 win-unpacked 等中间产物）----
+!/yijianwu-desktop/dist13-actions/
+/yijianwu-desktop/dist13-actions/*
+!/yijianwu-desktop/dist13-actions/OneRoom-Setup-1.0.0.exe
