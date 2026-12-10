@@ -50,7 +50,7 @@
 !/yijianwu-desktop/plugins/pvz-fish/
 !/yijianwu-desktop/plugins/angrybirds-fish/
 
-# ---- 放行：最新安装包（仅 exe，不含 win-unpacked 等中间产物）----
+# ---- 安装包排除（366MB 超 GitHub 单文件 100MB 上限，不入库；留在网络盘本地）----
 !/yijianwu-desktop/dist13-actions/
 /yijianwu-desktop/dist13-actions/*
-!/yijianwu-desktop/dist13-actions/OneRoom-Setup-1.0.0.exe
+/yijianwu-desktop/dist13-actions/OneRoom-Setup-1.0.0.exe

@@ -1,0 +1,45 @@
+{
+  "id": "angrybirds-fish",
+  "name": "愤怒的小鸟 · 大肥鱼",
+  "type": "game",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "adapter": "web",
+  "auto": true,
+  "content": "vendor/loader.html",
+  "bridge": "bridge.js",
+  "license": "开源 Angry Birds clone（lrusso/AngryBirds，Phaser 2 + p2 物理，教育用途）；本地自玩，本体原样不改",
+  "description": "经典愤怒小鸟弹弓玩法：拖拽瞄准、发射小鸟撞塌猪窝。大肥鱼可自动瞄准发射代打，本体一行不改。",
+  "widget": {
+    "title": "愤怒的小鸟 · 大肥鱼",
+    "icon": "鸟",
+    "summary": "经典弹弓 · 大肥鱼自动瞄准发射",
+    "note": "选「大肥鱼代打」它会自动算抛物线、拖弹弓、松手发射；选「我来发射」则自己拖拽。本体一行不改。",
+    "run": true,
+    "window": {
+      "title": "愤怒的小鸟 · 经典弹弓",
+      "seal": "鸟",
+      "sub": "大肥鱼陪玩",
+      "w": 1000,
+      "h": 640
+    },
+    "modes": [
+      { "id": "normal", "label": "经典模式", "desc": "原版关卡，可自动瞄准发射" },
+      { "id": "easy", "label": "轻松观赏", "desc": "大肥鱼只旁白，你来发射" }
+    ],
+    "roles": [
+      { "id": "fish", "label": "大肥鱼代打", "desc": "自动瞄准支撑/绿猪并拖拽发射" },
+      { "id": "human", "label": "我来发射", "desc": "你拖拽弹弓，大肥鱼旁白" }
+    ],
+    "scale": {
+      "base": { "w": 1000, "h": 640 },
+      "levels": [0.6, 0.8, 1, 1.25, 1.5]
+    },
+    "think": {
+      "shortMin": 1500,
+      "shortMax": 3500,
+      "longMin": 3500,
+      "longMax": 7000
+    }
+  }
+}

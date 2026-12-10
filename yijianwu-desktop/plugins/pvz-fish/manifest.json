@@ -1,0 +1,45 @@
+{
+  "id": "pvz-fish",
+  "name": "植物大战僵尸 · 大肥鱼",
+  "type": "game",
+  "version": "2.0.0",
+  "apiVersion": 2,
+  "adapter": "web",
+  "auto": true,
+  "content": "vendor/loader.html",
+  "bridge": "bridge.js",
+  "license": "完整原版 pvz-web（xyxiao001/pvz-web，PVZ1 冒险篇）；本地自玩",
+  "description": "完整原版植物大战僵尸：50 关冒险、白天/夜晚/泳池/迷雾/屋顶。大肥鱼读游戏开放快照智能种植物；游戏本体原样不改。",
+  "widget": {
+    "title": "植物大战僵尸 · 大肥鱼",
+    "icon": "花",
+    "summary": "完整原版 · 会看局面 · 聊天陪玩",
+    "note": "大肥鱼会看场上的植物、僵尸、阳光和卡片状态来种植物，种下后还会再看一眼；没种上就换地方。你也可自己玩。",
+    "run": true,
+    "window": {
+      "title": "植物大战僵尸 · 完整冒险篇",
+      "seal": "花",
+      "sub": "大肥鱼陪玩",
+      "w": 1000,
+      "h": 720
+    },
+    "modes": [
+      { "id": "normal", "label": "完整冒险", "desc": "原版 50 关，大肥鱼自动陪玩" },
+      { "id": "easy", "label": "轻松观赏", "desc": "同样原版，大肥鱼只旁白你来种" }
+    ],
+    "roles": [
+      { "id": "fish", "label": "大肥鱼来种", "desc": "读快照自动种植物" },
+      { "id": "human", "label": "我来种", "desc": "大肥鱼只旁白" }
+    ],
+    "scale": {
+      "base": { "w": 1000, "h": 720 },
+      "levels": [0.6, 0.8, 1, 1.25, 1.5]
+    },
+    "think": {
+      "shortMin": 1200,
+      "shortMax": 3000,
+      "longMin": 3000,
+      "longMax": 6000
+    }
+  }
+}
