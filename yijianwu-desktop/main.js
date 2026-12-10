@@ -136,6 +136,7 @@ function runPs(script, cb) {
 
 // mode: 'on' 挂到桌面底层；'off' 还原为普通顶层窗口
 function wallpaperWin32(mode, cb) {
+  if (process.platform !== 'win32') return cb && cb(new Error('桌面嵌入仅在 Windows 上可用'));
   if (!win) return cb && cb(new Error('no window'));
   const hbuf = win.getNativeWindowHandle();
   const hwnd = process.arch === 'x64' ? hbuf.readBigUInt64LE(0).toString() : hbuf.readUInt32LE(0).toString();

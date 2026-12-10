@@ -29,6 +29,12 @@
 !/yijianwu-desktop/main.js
 !/yijianwu-desktop/preload.js
 !/yijianwu-desktop/package.json
+!/yijianwu-desktop/package-lock.json
+!/yijianwu-desktop/_recover_assets.js
+!/yijianwu-desktop/start-linux.sh
+!/yijianwu-desktop/build/
+/yijianwu-desktop/build/*
+!/yijianwu-desktop/build/icon.png
 !/yijianwu-desktop/_build_modeler.js
 !/yijianwu-desktop/_check_*.js
 

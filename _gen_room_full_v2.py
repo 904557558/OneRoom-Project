@@ -1,32 +1,52 @@
 # -*- coding: utf-8 -*-
 """《一间屋》完整 3D 布局 v2：恢复 V19 动作 + 家具旋转 + 网格寻路/碰撞/站位。"""
-import io, base64, os, json
+import argparse
+import base64
+import json
+from pathlib import Path
 
-ROOT = 'Z:/WorkBuddy/yijianwu-game'
-THREE = open(os.path.join(ROOT, 'three.min.js'), encoding='utf-8').read()
-GLTF = open(os.path.join(ROOT, 'GLTFLoader.js'), encoding='utf-8').read()
+from _make_modeler import make_modeler
+
+BASE = Path(__file__).resolve().parent
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--assets', type=Path, default=BASE, help='素材根目录（默认仓库根目录）')
+parser.add_argument('--output', type=Path, default=BASE, help='页面产物根目录（默认仓库根目录）')
+parser.add_argument('--prepare-desktop', action='store_true', help='同时生成建模台和两个 Electron 页面入口')
+args = parser.parse_args()
+ROOT = args.assets.resolve()
+
+# 新合集：默认家具与装修可选库，统一从 glb_new 读取并内联
+MODEL_NAMES = [
+    'fridge','stove','bed','table','sofa','sink','dining','toilet','washbasin',
+    'mirror','computer','shelf','tv','cabinet','drawer','nightstand','plant','plant2',
+    'armchair','pcChair','chairL','chairR','table2',
+    'barstool','roundTable','diningChair','showerSet','sideTable',
+    'floorLamp','pendantLight','storageBench','coatRack','washingMachine',
+]
+required = [ROOT / name for name in ('three.min.js', 'GLTFLoader.js', '_sheet_q79.webp')]
+required.extend(ROOT / 'glb_new' / (name + '.glb') for name in MODEL_NAMES)
+missing = [str(path) for path in required if not path.is_file()]
+if missing:
+    parser.error('缺少游戏素材。请通过 --assets 指定原素材目录：\n  ' + '\n  '.join(missing))
+
+THREE = (ROOT / 'three.min.js').read_text(encoding='utf-8')
+GLTF = (ROOT / 'GLTFLoader.js').read_text(encoding='utf-8')
 
 # 完整 V19 精灵表 + 扩建动作（37段×36帧，24列）内联，恢复全部动作姿态
 # 精细原图 5184×12312 = 216px/帧；q79 = 原1104帧字节级保留 + 新增7段(轻快记录/余额6档)
 # 新增段用 V20 同款算法(SCALE=0.53 + 脚底对齐199)，人物大小与原有段完全一致
 SHEET_B64 = 'data:image/webp;base64,' + base64.b64encode(
-    open(os.path.join(ROOT, '_sheet_q79.webp'), 'rb').read()).decode()
+    (ROOT / '_sheet_q79.webp').read_bytes()).decode()
 
 # 外出场景插画：咖啡厅 / 看电影（512×512 webp，内嵌，供外出场景卡展示）
 def _out_img(name):
-    p = os.path.join(ROOT, '_out_' + name + '.b64')
-    return 'data:image/webp;base64,' + open(p, encoding='utf-8').read() if os.path.exists(p) else ''
+    path = ROOT / ('_out_' + name + '.b64')
+    return 'data:image/webp;base64,' + path.read_text(encoding='utf-8') if path.is_file() else ''
 OUT_IMG = {'cafe': _out_img('cafe'), 'movie': _out_img('movie')}
 
-# 新合集：23 个默认槽位 + 10 个「装修可选库」家具，统一从 glb_new 读取并内联
 GLBS = {}
-for fn in ['fridge','stove','bed','table','chair','sofa','sink','dining','toilet','washbasin',
-           'mirror','computer','shelf','tv','cabinet','drawer','nightstand','plant','plant2',
-           'armchair','pcChair','chairL','chairR','table2',
-           # 装修可选库（新家具）：默认不摆进场景，用户装修时自行拖出
-           'barstool','roundTable','diningChair','showerSet','sideTable',
-           'floorLamp','pendantLight','storageBench','coatRack','washingMachine']:
-    raw = open(os.path.join(ROOT, 'glb_new', fn + '.glb'), 'rb').read()
+for fn in MODEL_NAMES:
+    raw = (ROOT / 'glb_new' / (fn + '.glb')).read_bytes()
     GLBS[fn] = 'data:model/gltf-binary;base64,' + base64.b64encode(raw).decode()
 
 # 装修可选库规格：id, 名称, 房间, 占格w,d,h, 动作池, 持续段(1=持续), 效果rest, 标志
@@ -5548,6 +5568,7 @@ var SAVE_KEY='oneRoom3D_v1';
 function setSaveTime(t){var e=document.getElementById('setTime');if(e)e.textContent=t;}
 function stamp(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
 function saveGame(silent){
+  if(window.oneRoomModeler)return;
   try{
     var data={v:1,stats:stats,bag:bag,aiStep:aiStep,dayDone:dayDone,autoMode:autoMode,autoOn:!!autoTimer,
       events:events.slice(-30),COUNTERS:COUNTERS,unlocked:unlocked,redHit:redHit,life:LIFE,
@@ -5565,6 +5586,7 @@ function saveGame(silent){
   }catch(e){setSaveTime('存档不可用');if(!silent)log('存档失败：'+e.message,'sys');}
 }
 function loadGame(byUser){
+  if(window.oneRoomModeler)return false;
   var d=null;
   try{d=JSON.parse(localStorage.getItem(SAVE_KEY));}catch(e){}
   // LocalStorage 被清空/重建时，从桥接目录的两份磁盘镜像里取最新的一版
@@ -6723,6 +6745,17 @@ HTML = (HTML.replace('__THREE__', THREE).replace('__GLTF__', GLTF)
         .replace('__GLBS__', glb_json).replace('__LIB__', lib_json)
         .replace('__BASELIB__', base_lib_json)
         .replace('__OUTIMG__', json.dumps(OUT_IMG, ensure_ascii=False)))
-OUT = os.path.join(ROOT, 'room_full_layout.html')
-open(OUT, 'w', encoding='utf-8').write(HTML)
-print('written', OUT, round(len(HTML)/1024/1024, 2), 'MB', 'furn', len(FURN))
+outputs = {args.output / 'room_full_layout.html': HTML}
+if args.prepare_desktop:
+    modeler_html = make_modeler(HTML)
+    desktop = args.output / 'yijianwu-desktop'
+    outputs.update({
+        desktop / 'game' / 'index.html': HTML,
+        args.output / 'modeler.html': modeler_html,
+        desktop / 'modeler-app' / 'game' / 'index.html': modeler_html,
+    })
+
+for output, contents in outputs.items():
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(contents, encoding='utf-8')
+    print('written', output.resolve())
