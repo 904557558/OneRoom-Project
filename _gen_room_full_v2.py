@@ -214,6 +214,7 @@ details.miss[open] summary:after{transform:rotate(90deg)}
 .hb{width:54px;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(160deg,rgba(255,254,250,.9),rgba(250,240,222,.7));border:1px solid rgba(255,255,255,.7);border-radius:12px;color:#7d6244;cursor:pointer;transition:all .16s;box-shadow:0 2px 6px rgba(74,52,26,.09)}
 .hb b{font-size:17px;line-height:1;color:#c07c34;filter:drop-shadow(0 1px 1px rgba(90,60,20,.1))}
 .hb span{font-size:9px;font-weight:500;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#btnMinigames[hidden]{display:none}
 .hb:hover{transform:translateY(-3px);border-color:#e0b070;background:#fff6e6;box-shadow:0 7px 15px rgba(196,127,54,.26)}
 .hb.on{background:linear-gradient(160deg,#98c96f,#72a24c);border-color:#659441;color:#fff;box-shadow:0 4px 12px rgba(111,158,74,.34)}
 .hb.on b{color:#fff;filter:none}
@@ -926,6 +927,7 @@ body.wallpaper #walletHud,body.wallpaper #lifeView{display:none!important}
 <div id="hotbar">
 <div class="hb-group">
 <button class="hb" id="btnLife" onclick="toggleLife()" title="生活菜单：钱包 / 打工 / 外出 / 种植 / 厨房 / 仓库（Esc 设置）"><b>☰</b><span>生活</span></button>
+<button class="hb" id="btnMinigames" hidden title="看大肥鱼用大模型代打"><b>🎮</b><span>看大肥鱼玩</span></button>
 <button class="hb" id="btnChar" onclick="togglePanel()" title="人物状态 / 背包 / 日记"><b>♟</b><span>人物</span></button>
 <button class="hb" id="btnDeco" onclick="toggleDeco()" title="装修 / 编辑布局"><b>✎</b><span>装修</span></button>
 <button class="hb" id="btnShell" onclick="toggleBuild()" title="建造模式 / 图形化设计房子"><b>▧</b><span>建造</span></button>
@@ -6737,6 +6739,22 @@ try{
 // 桌面版：恢复设置偏好 + 显示开始菜单（进入后再启动自主行为）；浏览器版自动跳过
 try{setQuality(PREFS.qual);setUiScale(PREFS.uiScale);}catch(e){}
 initStartScreen();
+if(window.aiBridge&&window.aiBridge.openMinigames){
+  var minigameButton=document.getElementById('btnMinigames');
+  minigameButton.hidden=false;
+  minigameButton.onclick=function(){
+    var avatar=document.createElement('canvas');avatar.width=avatar.height=160;
+    var frame=ACT_SEG.idle_breath[0];
+    if(sheetReady)avatar.getContext('2d').drawImage(sheetImg,frame%SHEET_COLS*FW,
+      Math.floor(frame/SHEET_COLS)*FH,FW,FH,0,0,160,160);
+    window.aiBridge.openMinigames(sheetReady?avatar.toDataURL('image/png'):null);
+  };
+  if(window.aiBridge.watchMinigames){
+    var watchStart=setInterval(function(){
+      if(sheetReady){clearInterval(watchStart);minigameButton.click();}
+    },120);
+  }
+}
 loop();
 </script></body></html>'''
 

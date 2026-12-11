@@ -104,7 +104,7 @@ function tap(x,y){
 }
 
 /* ---------- 自动推进启动链 ---------- */
-var bootSteps=0;
+var bootSteps=0, openedFirstLevel=false;
 function bootKick(){
   if(bootTimer)clearInterval(bootTimer);
   bootSteps=0;
@@ -117,7 +117,23 @@ function bootKick(){
       tap();
     }else if(st==='AngryBirds.SplashGame'){
       // 自动进 Menu
+    }else if(api.decide && api.running() && st==='AngryBirds.LevelSelector' && !openedFirstLevel){
+      var gg=g(), selection=gg.state.states[st];
+      if(!gg.state._pendingState&&typeof selection.startLevel==='function'){
+        openedFirstLevel=true;
+        selection.startLevel('1');
+      }
+    }else if(api.decide && api.running() && st==='AngryBirds.EpisodeIntro' && openedFirstLevel){
+      var intro=g().state.states[st];
+      if(intro.buttonNext && intro.buttonNext.events.onInputUp)
+        intro.buttonNext.events.onInputUp.dispatch();
+    }else if(st==='AngryBirds.Game'){
+      clearInterval(bootTimer);bootTimer=null;
+      exposeApi();syncPlay();
     }else if(st==='AngryBirds.Menu'){
+      if(api.decide && api.running() && !openedFirstLevel){
+        g().state.start('AngryBirds.LevelSelector');return;
+      }
       clearInterval(bootTimer);bootTimer=null;
       try{ exposeApi(); }catch(e){}
       syncPlay();
@@ -330,6 +346,16 @@ function exposeApi(){
     pickTarget:pickTarget,
     rankShots:function(offset){ return rankShots(offset); },
     calibration:function(){ return {g:CALIB.g,factor:CALIB.factor,samples:CALIB.samples,fails:CALIB.fails}; },
+    availableTargets:function(){
+      var pole=snap().pole;
+      if(!pole)return [];
+      return candidates().filter(function(c){return !!planShot(pole.x,pole.y,c.x,c.y);})
+        .map(function(c){return {id:c.key,kind:c.kind,x:c.x,y:c.y,misses:CALIB.fails[c.key]||0};});
+    },
+    shootTarget:function(id){
+      var target=candidates().find(function(c){return c.key===id;});
+      return target&&shootAt(target.x,target.y,{key:target.key});
+    },
     aimAt:function(x,y,opt){ return planShot(gs().pole.x,gs().pole.y,Number(x),Number(y),opt); },
     shootAt:shootAt,
     autoShot:function(opt){
@@ -348,9 +374,10 @@ function exposeApi(){
 var AUTO_LINES=['看准支撑，这一发要塌了。','打底下那根，上面的猪会跟着掉。','角度差不多，松手！','这发留给最下面那只。'];
 function stopAuto(){ if(autoTimer){clearInterval(autoTimer);autoTimer=null;} }
 function stopChat(){ if(chatTimer){clearInterval(chatTimer);chatTimer=null;} }
+var modelPending=false,lastModelShot=null,lastModelAttemptAt=0;
 function startAuto(){
   if(autoTimer)return;
-  autoTimer=setInterval(function(){
+  autoTimer=setInterval(async function(){
     if(!api||role!=='fish'||mode==='easy'||typeof api.running!=='function'||!api.running())return;
     var w=gameWin(), a=w&&w.__yjwAngryApi;
     if(!a||typeof a.autoShot!=='function')return;
@@ -360,6 +387,33 @@ function startAuto(){
     autoWonNotified=false;
     if(!s.bird||!s.bird.ready||s.bird.flying||s.turnInProgress)return;
     var now=Date.now(); if(now-lastShotAt<3200)return;
+    if(api.decide){
+      if(modelPending||now-lastModelAttemptAt<1800)return;
+      var host=api, targets=a.availableTargets();
+      if(!targets.length)return;
+      lastModelAttemptAt=now;modelPending=true;
+      try {
+        var action=await host.decide({level:s.level,birdsLeft:s.birdsLeft,
+          pole:s.pole,enemies:s.enemies.filter(function(e){return e.alive;}),
+          targets:targets,lastShot:lastModelShot,aliveEnemies:s.aliveEnemies});
+        if(!action||api!==host||!host.running()||gameWin()!==w||role!=='fish'||mode==='easy')return;
+        if(action.action!=='shoot'||!targets.some(function(t){return t.id===action.target;})){
+          host.report('模型没有选择可射目标',true);return;
+        }
+        var fresh=a.snapshot();
+        if(fresh.level!==s.level||fresh.gameWon||!a.shootTarget(action.target)){
+          host.report('目标已移动或回合已结束，重新观察',true);return;
+        }
+        lastShotAt=Date.now();
+        lastModelShot={target:action.target,aliveBefore:s.aliveEnemies};
+        thinkGesture();
+        host.report('已发射 · ' + action.target +
+          (typeof action.comment==='string'&&action.comment?' · '+action.comment:''));
+      } catch(error) {
+        if(host.running())host.report(error.message,true);
+      } finally { modelPending=false; }
+      return;
+    }
     var r=a.autoShot({offset:autoOffset++});
     if(r&&r.ok){
       lastShotAt=now;
@@ -407,11 +461,12 @@ window.__yjwPluginBridge_angrybirds_fish={
   },
   onScale:function(){},
   onClose:function(){
-    stopAuto();stopChat();clearPending();reset();
+    stopAuto();stopChat();stopResultWatch();clearPending();lastModelShot=null;reset();
   }
 };
 
 function reset(){
+  openedFirstLevel=false;
   stopResultWatch();
   bootSteps=0;lastSpeakAt=0;speakSeq=0;lastShotAt=0;autoOffset=0;autoWonNotified=false;lastThinkGestureAt=0;
   if(bootTimer){clearInterval(bootTimer);bootTimer=null;}

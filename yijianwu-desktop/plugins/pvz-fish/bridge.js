@@ -461,10 +461,44 @@ function decide(s){
   return {type:'wait',ms:ms,reason:reason};
 }
 
+async function modelAction(s, host) {
+  var action = await host.decide({
+    level: s.level, wave: s.wave, remainingWaves: s.waveCount - s.wave,
+    sun: s.sun, rows: s.rows, terrain: s.terrain, seeds: s.seeds,
+    plants: s.plants, zombies: s.zombies, obstacles: s.obstacles,
+    readySuns: (s.suns || []).filter(function(sun){ return sun.ready; }).length,
+  });
+  if (!action) return {type:'wait',ms:3000};
+  if (action.action === 'wait') return {type:'wait',ms:1600};
+  var live = snap();
+  if (!live || live.phase !== 'playing' || live.level !== s.level) return null;
+  if (action.action === 'collect') return {type:'collect',comment:action.comment};
+  var ready = (live.seeds || []).some(function(seed){
+    return seed.kind === action.kind && seed.ready && seed.cost <= live.sun;
+  });
+  if (action.action === 'plant' && ready && live.rows.includes(action.row) &&
+      Number.isInteger(action.col) && action.col >= 0 && action.col < 9 &&
+      !isBlocked(action.row, action.col)) {
+    return {type:'plant',kind:action.kind,row:action.row,col:action.col,comment:action.comment};
+  }
+  host.report('模型选择的卡片或格子当前不可用', true);
+  return {type:'wait',ms:1200};
+}
+
 /* ---------- 主循环 ---------- */
-function tick(){
+var modelPending = false, openedAdventure = false;
+async function tick(){
   try{ window.__yjwPvzAiTick=(window.__yjwPvzAiTick||0)+1; }catch(e){}
   if(!api||!api.running()||!fishPlaying){ schedule(tick,600); return; }
+  var native=gameApi();
+  if(api.decide && native && native.snapshot().screen==='menu'){
+    var adventure=gameWin().document.getElementById('adventure');
+    if(!openedAdventure && adventure && !adventure.disabled){
+      openedAdventure=true;
+      adventure.click();
+    }
+    schedule(tick,750);return;
+  }
   var s=snap();
   if(!s){ schedule(tick,1000); return; }
 
@@ -484,7 +518,17 @@ function tick(){
   endSince=0;autoRestarted=false;endSpoken=false;
 
   verifyPending(s);
-  var act=decide(s);
+  var host = api, source = frame(), act;
+  if (host.decide && s.phase === 'playing') {
+    if (modelPending) { schedule(tick, 400); return; }
+    modelPending = true;
+    try { act = await modelAction(s, host); }
+    catch (error) { if (host.running()) host.report(error.message, true); }
+    finally { modelPending = false; }
+    if (host !== api || source !== frame() || !host.running() || !fishPlaying) return;
+  } else {
+    act = decide(s);
+  }
   try{ window.__yjwPvzAiLast={type:act&&act.type,kind:act&&act.kind,row:act&&act.row,col:act&&act.col,reason:act&&act.reason,sun:s.sun,wave:s.wave,incoming:s.waveState&&s.waveState.incomingIn,at:Date.now()}; }catch(e){}
   if(!act){ schedule(tick,900); return; }
   if(act.type==='assetsWait'){ schedule(tick,400); return; }
@@ -499,6 +543,12 @@ function tick(){
     else if(act.type==='collect')ok=g.collect()>0;
     else if(act.type==='plant')ok=g.place(act.kind,act.col,act.row);
   }catch(e){ ok=false; }
+
+  if (host.decide && (act.type === 'plant' || act.type === 'collect')) {
+    var label = act.type === 'plant' ? '第 ' + (act.row + 1) + ' 路 · 第 ' + (act.col + 1) + ' 格 · ' + act.kind : '收阳光';
+    host.report((ok ? '已执行：' : '未执行：') + label +
+      (typeof act.comment === 'string' && act.comment ? ' · ' + act.comment : ''), !ok);
+  }
 
     if(act.type==='plant'){
     if(ok){
@@ -553,6 +603,7 @@ window.__yjwPluginBridge_pvz_fish={
 };
 
 function reset(){
+  openedAdventure=false;
   realLoaded=false;lastActionAt=0;endSince=0;autoRestarted=false;endSpoken=false;actionCount=0;
   pending=[];blocked={};
 }

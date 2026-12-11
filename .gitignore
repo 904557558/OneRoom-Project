@@ -23,6 +23,7 @@
 !/_check_door_shadow.js
 !/_check_adaptive_quality.js
 !/_check_ai_bridge.js
+!/_check_minigames_model.js
 
 # ---- 放行：Electron 工程目录及指定文件 ----
 !/yijianwu-desktop/
@@ -32,6 +33,11 @@
 !/yijianwu-desktop/package.json
 !/yijianwu-desktop/package-lock.json
 !/yijianwu-desktop/_recover_assets.js
+!/yijianwu-desktop/minigames/
+/yijianwu-desktop/minigames/*
+!/yijianwu-desktop/minigames/*.js
+!/yijianwu-desktop/minigames/index.html
+!/yijianwu-desktop/minigames/watch.css
 !/yijianwu-desktop/start-linux.sh
 !/yijianwu-desktop/build/
 /yijianwu-desktop/build/*

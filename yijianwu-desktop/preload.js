@@ -68,6 +68,8 @@ contextBridge.exposeInMainWorld('aiBridge', {
   wallpaperOff: () => ipcRenderer.send('yjw-wallpaper-off'),
   minimizeToTray: () => ipcRenderer.send('yjw-minimize-tray'),
   restoreFromTray: () => ipcRenderer.send('yjw-restore-tray'),
+  openMinigames: avatar => ipcRenderer.send('yjw-minigames-open', avatar),
+  watchMinigames: process.argv.includes('--yjw-watch-minigames'),
   // 建模台 ↔ 游戏 共享配置（%APPDATA%/yijianwu/modeling-config.json）
   readModelCfg: () => {
     try {

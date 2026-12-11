@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const { execFile } = require('child_process');
 const bridgeDir = require('./mcp/bridge-path');
+const minigames = require('./minigames/window');
 
 let win = null;
 let tray = null;
@@ -38,6 +39,7 @@ function createWindow() {
       contextIsolation: true,
       sandbox: false,
       preload: path.join(__dirname, 'preload.js'),
+      additionalArguments: process.argv.includes('--watch-minigames') ? ['--yjw-watch-minigames'] : [],
       webSecurity: false,
       spellcheck: false,
       backgroundThrottling: false
@@ -271,6 +273,7 @@ if (!gotLock) {
       app.commandLine.appendSwitch('disable-background-timer-throttling');
     } catch (e) {}
     createWindow();
+    minigames.install(() => win?.webContents);
     createTray();
     bindBridgeIpc();
     // 全局快捷键：壁纸态鼠标穿透，用 Ctrl+Alt+W 随时退出（托盘也能退）
