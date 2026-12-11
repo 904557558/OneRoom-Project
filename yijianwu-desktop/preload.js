@@ -4,17 +4,13 @@ const { contextBridge, ipcRenderer } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const bridgeDir = require('./mcp/bridge-path');
 
-function bridgeDir() {
-  // 与 Electron userData 一致：Windows %APPDATA%/yijianwu
-  const appdata = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
-  return path.join(appdata, 'yijianwu', 'bridge');
-}
-function ensureDir() { try { fs.mkdirSync(bridgeDir(), { recursive: true }); } catch (e) {} }
+function ensureDir() { try { fs.mkdirSync(bridgeDir, { recursive: true }); } catch (e) {} }
 function readJSON(name, fallback) {
   ensureDir();
   try {
-    const p = path.join(bridgeDir(), name);
+    const p = path.join(bridgeDir, name);
     if (!fs.existsSync(p)) return fallback;
     return JSON.parse(fs.readFileSync(p, 'utf8'));
   } catch (e) { return fallback; }
@@ -22,16 +18,16 @@ function readJSON(name, fallback) {
 function writeJSON(name, obj) {
   ensureDir();
   try {
-    const tmp = path.join(bridgeDir(), name + '.tmp');
+    const tmp = path.join(bridgeDir, name + '.tmp');
     fs.writeFileSync(tmp, JSON.stringify(obj, null, 2), 'utf8');
-    fs.renameSync(tmp, path.join(bridgeDir(), name));
+    fs.renameSync(tmp, path.join(bridgeDir, name));
     return true;
   } catch (e) { return false; }
 }
 function appendJSONLines(name, entries) {
   ensureDir();
   try {
-    const p = path.join(bridgeDir(), name);
+    const p = path.join(bridgeDir, name);
     let arr = [];
     if (fs.existsSync(p)) { try { arr = JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { arr = []; } }
     arr = arr.concat(entries);
@@ -56,7 +52,7 @@ contextBridge.exposeInMainWorld('aiBridge', {
   readSaveMirror: (slot) => readJSON(slot === 2 ? 'save-mirror-2.json' : 'save-mirror.json', null),
   writeSaveMirror: (obj, slot) => writeJSON(slot === 2 ? 'save-mirror-2.json' : 'save-mirror.json', obj),
   // 供说明书/调试：返回桥接目录绝对路径
-  dir: () => bridgeDir(),
+  dir: () => bridgeDir,
   // 截图：把 dataURL 存到「图片/一间屋」目录
   saveScreenshot: (dataUrl, name) => {
     try {

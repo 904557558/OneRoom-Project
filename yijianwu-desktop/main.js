@@ -1,8 +1,8 @@
 const { app, BrowserWindow, Menu, shell, Tray, dialog, ipcMain, nativeImage, globalShortcut, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
-const os = require('os');
 const { execFile } = require('child_process');
+const bridgeDir = require('./mcp/bridge-path');
 
 let win = null;
 let tray = null;
@@ -12,9 +12,7 @@ let forceQuit = false;
 // 退出时把桥接状态标记为离线，让接入的 AI 能区分"游戏关了"和"角色在发呆"
 function markOffline() {
   try {
-    const APPDATA = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
-    const BRIDGE = process.env.YIJIANWU_BRIDGE || path.join(APPDATA, 'yijianwu', 'bridge');
-    const f = path.join(BRIDGE, 'state.json');
+    const f = path.join(bridgeDir, 'state.json');
     if (!fs.existsSync(f)) return;
     const st = JSON.parse(fs.readFileSync(f, 'utf8'));
     st.online = false;

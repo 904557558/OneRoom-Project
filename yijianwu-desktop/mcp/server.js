@@ -4,15 +4,12 @@
 // 桥接目录与游戏一致：%APPDATA%/yijianwu/bridge/
 const fs = require('fs');
 const path = require('path');
-const os = require('os');
+const BRIDGE = require('./bridge-path');
+const { pushCommand, clearCommands } = require('./command-queue');
 
-const APPDATA = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
-const BRIDGE = process.env.YIJIANWU_BRIDGE || path.join(APPDATA, 'yijianwu', 'bridge');
 function ensure() { try { fs.mkdirSync(BRIDGE, { recursive: true }); } catch (e) {} }
 function rp(name, fallback) { ensure(); try { const p = path.join(BRIDGE, name); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : fallback; } catch (e) { return fallback; } }
 function wp(name, obj) { ensure(); try { const t = path.join(BRIDGE, name + '.tmp'); fs.writeFileSync(t, JSON.stringify(obj, null, 2), 'utf8'); fs.renameSync(t, path.join(BRIDGE, name)); return true; } catch (e) { return false; } }
-function nextId() { const c = rp('command.json', []); return (Array.isArray(c) && c.length ? Math.max.apply(null, c.map(x => x.id || 0)) : 0) + 1; }
-function pushCmd(action, extra) { const c = rp('command.json', []); const arr = Array.isArray(c) ? c : []; const cmd = Object.assign({ id: nextId(), action, ts: new Date().toISOString() }, extra || {}); arr.push(cmd); if (arr.length > 200) arr.splice(0, arr.length - 200); return wp('command.json', arr) ? cmd : null; }
 
 const PERSONA_SCHEMA = {
   activity: { label: '活跃度', lo: '安静', hi: '活泼', range: '0-100' },
@@ -116,12 +113,12 @@ function callTool(name, args) {
     case 'command_character': {
       const extra = {};
       ['furn', 'seg', 'text', 'mode', 'reason'].forEach(k => { if (args[k] !== undefined) extra[k] = args[k]; });
-      const cmd = pushCmd(args.action, extra);
-      return toolResult({ ok: !!cmd, command: cmd, note: cmd ? '指令已入队，游戏约 1 秒内执行。' : '入队失败。' });
+      const command = pushCommand(args.action, extra);
+      return toolResult({ ok: true, command, note: '指令已入队，游戏约 1 秒内执行。' });
     }
     case 'chat_bubble': {
-      const cmd = pushCmd('bubble', { text: String(args.text || '') });
-      return toolResult({ ok: !!cmd, command: cmd, note: cmd ? '气泡已入队，游戏约 1 秒内在人物头顶显示。' : '入队失败。' });
+      const command = pushCommand('bubble', { text: String(args.text || '') });
+      return toolResult({ ok: true, command, note: '气泡已入队，游戏约 1 秒内在人物头顶显示。' });
     }
     case 'get_events': {
       const ev = rp('events.json', []);
@@ -137,7 +134,8 @@ function callTool(name, args) {
         note: since ? '已按 sinceTs 过滤；记住返回里最后一条的 ts 作下次游标。' : '取最近 N 条近况。' });
     }
     case 'clear_commands':
-      return toolResult({ ok: wp('command.json', []) });
+      clearCommands();
+      return toolResult({ ok: true });
     default:
       return { content: [{ type: 'text', text: 'unknown tool: ' + name }], isError: true };
   }
@@ -164,8 +162,13 @@ function handle(msg) {
   } else if (msg.method === 'tools/list') {
     send({ jsonrpc: '2.0', id: msg.id, result: { tools: TOOLS } });
   } else if (msg.method === 'tools/call') {
-    const r = callTool(msg.params && msg.params.name, msg.params && msg.params.arguments);
-    send({ jsonrpc: '2.0', id: msg.id, result: r });
+    let result;
+    try {
+      result = callTool(msg.params && msg.params.name, msg.params && msg.params.arguments);
+    } catch (error) {
+      result = { ...toolResult({ ok: false, error: error.message }), isError: true };
+    }
+    send({ jsonrpc: '2.0', id: msg.id, result });
   } else if (msg.id !== undefined && msg.method === 'ping') {
     send({ jsonrpc: '2.0', id: msg.id, result: {} });
   } else if (msg.id !== undefined) {

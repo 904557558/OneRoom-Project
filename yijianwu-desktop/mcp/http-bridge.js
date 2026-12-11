@@ -6,10 +6,9 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const os = require('os');
+const BRIDGE = require('./bridge-path');
+const { pushCommand } = require('./command-queue');
 
-const APPDATA = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
-const BRIDGE = process.env.YIJIANWU_BRIDGE || path.join(APPDATA, 'yijianwu', 'bridge');
 const HOST = process.env.YIJIANWU_HTTP_HOST || '127.0.0.1';
 const PORT = Number(process.env.YIJIANWU_HTTP_PORT || 39391);
 
@@ -21,28 +20,6 @@ function rp(name, fallback) {
     return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : fallback;
   } catch (e) { return fallback; }
 }
-function wp(name, obj) {
-  ensure();
-  try {
-    const t = path.join(BRIDGE, name + '.tmp');
-    fs.writeFileSync(t, JSON.stringify(obj, null, 2), 'utf8');
-    fs.renameSync(t, path.join(BRIDGE, name));
-    return true;
-  } catch (e) { return false; }
-}
-function nextId() {
-  const c = rp('command.json', []);
-  return (Array.isArray(c) && c.length ? Math.max.apply(null, c.map((x) => x.id || 0)) : 0) + 1;
-}
-function pushCmd(action, extra) {
-  const c = rp('command.json', []);
-  const arr = Array.isArray(c) ? c : [];
-  const cmd = Object.assign({ id: nextId(), action, ts: new Date().toISOString() }, extra || {});
-  arr.push(cmd);
-  if (arr.length > 200) arr.splice(0, arr.length - 200);
-  return wp('command.json', arr) ? cmd : null;
-}
-
 function json(res, code, obj) {
   const body = JSON.stringify(obj);
   res.writeHead(code, {
@@ -120,11 +97,11 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'POST' && (p === '/command' || p === '/bubble')) {
       const body = (await readBody(req)) || {};
-      let cmd = null;
+      let cmd;
       if (p === '/bubble') {
         const text = String(body.text || '').slice(0, 200);
         if (!text) return json(res, 400, { ok: false, error: '缺 text' });
-        cmd = pushCmd('bubble', { text });
+        cmd = pushCommand('bubble', { text });
       } else {
         const action = String(body.action || '');
         const allowed = ['go', 'say', 'stay', 'play_mode', 'time_mode'];
@@ -136,9 +113,9 @@ const server = http.createServer(async (req, res) => {
         if (body.seg) extra.seg = String(body.seg).slice(0, 40);
         if (body.text) extra.text = String(body.text).slice(0, 200);
         if (body.mode) extra.mode = String(body.mode).slice(0, 20);
-        cmd = pushCmd(action, extra);
+        cmd = pushCommand(action, extra);
       }
-      return cmd ? json(res, 200, { ok: true, command: cmd }) : json(res, 500, { ok: false, error: '写 command.json 失败' });
+      return json(res, 200, { ok: true, command: cmd });
     }
     return json(res, 404, { ok: false, error: 'no route: ' + req.method + ' ' + p });
   } catch (e) {
