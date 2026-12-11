@@ -144,7 +144,8 @@ function startChat(){
     var s=snap();
     if(!s||s.phase==='won'||s.phase==='lost')return;
     var text=null;
-    if(s.sun<50)text='阳光有点紧，先攒一波。';
+    if(s.mode==='bowling')text='看看传送带，再找一条合适的路线。';
+    else if(s.sun<50)text='阳光有点紧，先攒一波。';
     else if(s.zombies&&s.zombies.some(function(z){return z.column<=3&&!z.dying;}))text='僵尸贴脸了，我加点输出。';
     else if(s.waveState&&s.waveState.final)text='最后一波，守住！';
     else if(s.wave>0&&s.wave===s.waveCount)text='最后一波，守住！';
@@ -461,7 +462,49 @@ function decide(s){
   return {type:'wait',ms:ms,reason:reason};
 }
 
+function bowlingCards() {
+  var w = gameWin();
+  return w ? Array.from(w.document.querySelectorAll('#seed-cards button[data-packet][data-plant]'))
+    .filter(function(card){return !card.disabled && ['wallnut','explodenut'].includes(card.dataset.plant);}) : [];
+}
+
+async function modelBowl(s, host) {
+  var packets = bowlingCards().map(function(card){
+    return {id:Number(card.dataset.packet), kind:card.dataset.plant, name:card.getAttribute('aria-label')};
+  });
+  var zombies = s.zombies.filter(function(z){return !z.dying && !z.hypnotized;}).map(function(z){
+    return {kind:z.kind, row:z.row, col:z.column, x:Math.round(z.x),
+      health:z.effectiveHealth, etaSec:Math.round(z.etaSec*10)/10};
+  });
+  if (!packets.length || !zombies.length) return {type:'wait',ms:500};
+  var action = await host.decide({
+    mode:'bowling', level:s.level, wave:s.wave, rows:s.rows, packets:packets, zombies:zombies,
+  });
+  if (!action) return {type:'wait',ms:1800};
+  if (action.action === 'wait') return {type:'wait',ms:700};
+  var packet = packets.find(function(card){return card.id===action.packetId;});
+  if (action.action === 'roll' && packet && s.rows.includes(action.row) &&
+      Number.isInteger(action.col) && action.col >= 0 && action.col <= 2) {
+    return {type:'roll',level:s.level,packet:packet,row:action.row,col:action.col,comment:action.comment};
+  }
+  return {type:'wait',ms:650};
+}
+
+function rollNut(g, act) {
+  var live = g.snapshot();
+  if (live.phase !== 'playing' || live.mode !== 'bowling' || live.level !== act.level || !live.rows.includes(act.row)) return false;
+  var card = bowlingCards().find(function(button){
+    return Number(button.dataset.packet)===act.packet.id && button.dataset.plant===act.packet.kind;
+  });
+  if (!card) return false;
+  card.click();
+  // Clicking the currently selected packet toggles it off. Click once more in that case.
+  if (g.snapshot().selected !== act.packet.kind) card.click();
+  return !g.issue(act.packet.kind,act.col,act.row) && g.plant(act.col,act.row);
+}
+
 async function modelAction(s, host) {
+  if (s.mode === 'bowling') return modelBowl(s, host);
   var action = await host.decide({
     level: s.level, wave: s.wave, remainingWaves: s.waveCount - s.wave,
     sun: s.sun, rows: s.rows, terrain: s.terrain, seeds: s.seeds,
@@ -542,8 +585,15 @@ async function tick(){
     if(act.type==='start')ok=startGame();
     else if(act.type==='collect')ok=g.collect()>0;
     else if(act.type==='plant')ok=g.place(act.kind,act.col,act.row);
+    else if(act.type==='roll')ok=rollNut(g,act);
   }catch(e){ ok=false; }
 
+  if (act.type==='roll') {
+    if(ok)thinkGesture();
+    host.report((ok?'已滚出：':'这次未能滚出：')+
+      (act.packet.name||act.packet.kind)+' · 第 '+(act.row+1)+' 路，第 '+(act.col+1)+' 格'+
+      (typeof act.comment==='string'&&act.comment?' · '+act.comment:''),!ok);
+  }
   if (host.decide && (act.type === 'plant' || act.type === 'collect')) {
     var label = act.type === 'plant' ? '第 ' + (act.row + 1) + ' 路 · 第 ' + (act.col + 1) + ' 格 · ' + act.kind : '收阳光';
     host.report((ok ? '已执行：' : '未执行：') + label +

@@ -48,6 +48,7 @@ async function readBoard(req) {
 function install(parent) {
   const token = randomBytes(24).toString('hex');
   const stopping = new AbortController();
+  const port = Number(process.env.YIJIANWU_MINIGAME_PORT || 0);
   let server;
   let origin;
   let starting;
@@ -78,6 +79,7 @@ function install(parent) {
     const data = await fs.readFile(file);
     res.writeHead(200, {
       'content-type': contentTypes[path.extname(file)] || 'application/octet-stream',
+      ...(name.startsWith('/minigames/') || name.endsWith('/bridge.js') ? { 'cache-control': 'no-store' } : {}),
       'referrer-policy': 'no-referrer',
       'content-security-policy': "connect-src 'self' blob: data:; frame-src 'self'; object-src 'none'; frame-ancestors 'self'",
     });
@@ -92,7 +94,7 @@ function install(parent) {
         });
       });
       server.once('error', reject);
-      server.listen(0, '127.0.0.1', () => {
+      server.listen(port, '127.0.0.1', () => {
         origin = 'http://127.0.0.1:' + server.address().port;
         server.unref();
         resolve(origin);

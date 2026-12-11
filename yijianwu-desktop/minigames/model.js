@@ -4,6 +4,7 @@ const path = require('node:path');
 
 const rules = {
   pvz: '你在玩植物大战僵尸。行列从 0 开始。根据阳光、卡片冷却、草地和各路僵尸，选择一次有效操作。优先处理快进家的僵尸，注意建立阳光收入。action 是 collect（收可收集的阳光）、plant（种植）或 wait（等待）。plant 填写 kind、row、col。collect 和 wait 填 kind=""、row=-1、col=-1。',
+  bowling: '你在玩植物大战僵尸 1-5 坚果保龄球。传送带上的普通坚果和爆炸坚果都无需阳光，不种植物。选 packets 里一张现有的卡，从合法行和红线左侧的第 0、1、2 列向右滚出。选择能命中逼近左端的僵尸的发射点：坚果只能向右，发射列必须在威胁左边；僵尸在右边时通常选第 2 列缩短滚动距离。普通坚果命中会弹向相邻行，爆炸坚果优先留给扎堆或即将破防的僵尸。action 为 roll 时给出 packetId、row、col；无合适目标时用 wait，三个数填 -1。JSON 行列从 0 开始，comment 提到行列时用从 1 开始的序号。',
   birds: '你在玩愤怒的小鸟。根据剩余小鸟、绿猪、支撑物、可射目标和上次出手结果，选择一次射击。x 向右，y 向下；可试着击倒多只猪下方的支撑，或瞄准孤立的猪。只能使用 targets 里的 id。输出 {"action":"shoot","target":"目标id","comment":"理由"}。',
 };
 
@@ -11,6 +12,10 @@ const moveFields = {
   pvz: {
     action: { type: 'string', enum: ['plant', 'collect', 'wait'] },
     kind: { type: 'string' }, row: { type: 'integer' }, col: { type: 'integer' }, comment: { type: 'string' },
+  },
+  bowling: {
+    action: { type: 'string', enum: ['roll', 'wait'] },
+    packetId: { type: 'integer' }, row: { type: 'integer' }, col: { type: 'integer' }, comment: { type: 'string' },
   },
   birds: {
     action: { type: 'string', enum: ['shoot'] }, target: { type: 'string' }, comment: { type: 'string' },
@@ -27,6 +32,8 @@ function parseMove(game, text) {
     if (move.action === 'shoot' && (typeof move.target !== 'string' || !move.target)) return null;
     if (move.action === 'plant' && (typeof move.kind !== 'string' || !move.kind ||
         !Number.isInteger(move.row) || !Number.isInteger(move.col))) return null;
+    if (move.action === 'roll' && (!Number.isInteger(move.packetId) ||
+        !Number.isInteger(move.row) || !Number.isInteger(move.col) || move.col < 0 || move.col > 2)) return null;
     return move;
   } catch {
     return null;
@@ -84,9 +91,10 @@ async function chooseModel(settings, headers) {
 }
 
 async function decide(game, state, closing) {
-  if (!Object.hasOwn(rules, game) || !state || typeof state !== 'object') {
+  if (!['pvz', 'birds'].includes(game) || !state || typeof state !== 'object') {
     throw new Error('未知的游戏局面');
   }
+  const mode = game === 'pvz' && state.mode === 'bowling' ? 'bowling' : game;
   const board = JSON.stringify(state);
   if (board.length > 28000) throw new Error('游戏局面数据过大');
   const settings = config();
@@ -94,19 +102,19 @@ async function decide(game, state, closing) {
   if (settings.apiKey) headers.authorization = 'Bearer ' + settings.apiKey;
   const model = await chooseModel(settings, headers);
   const signal = AbortSignal.any([closing, AbortSignal.timeout(25000)]);
-  const fields = moveFields[game];
+  const fields = moveFields[mode];
   const structured = {
     chat_template_kwargs: { enable_thinking: false },
     response_format: {
       type: 'json_schema',
       json_schema: {
-        name: game + '_move',
+        name: mode + '_move',
         strict: true,
         schema: { type: 'object', properties: fields, required: Object.keys(fields), additionalProperties: false },
       },
     },
   };
-  const system = '你是大肥鱼。每回合直接返回一个 JSON 对象，不要 Markdown 或思考过程。comment 用中文说明出手理由。' + rules[game];
+  const system = '你是大肥鱼。每回合直接返回一个 JSON 对象，不要 Markdown 或思考过程。comment 用中文说明出手理由。' + rules[mode];
   let options = structured;
   for (let attempt = 0; attempt < 2; attempt++) {
     let response;
@@ -133,7 +141,9 @@ async function decide(game, state, closing) {
       throw new Error('模型服务返回 HTTP ' + response.status);
     }
     const data = await response.json();
-    const action = parseMove(game, data.choices?.[0]?.message?.content);
+    const action = parseMove(mode, data.choices?.[0]?.message?.content);
+    if (action?.action === 'roll' && (!state.rows?.includes(action.row) ||
+        !state.packets?.some(packet => packet.id === action.packetId))) continue;
     if (action) return { model, action };
   }
   throw new Error('模型这回合未给出有效动作，已跳过');

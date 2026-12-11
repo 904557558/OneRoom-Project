@@ -66,3 +66,20 @@ test('retries once for a provider that rejects structured output', async t => {
     assert.equal(Object.hasOwn(body, 'max_completion_tokens'), false);
   }
 });
+
+test('bowling uses the conveyor packet ID and permits only launch columns', async t => {
+  const { result, bodies } = await withModel(t, [
+    completion('{"action":"roll","packetId":7,"row":2,"col":4}'),
+    completion('{"action":"roll","packetId":7,"row":2,"col":1,"comment":"从僵尸左边滚出"}'),
+  ], signal => decide('pvz', {
+    mode: 'bowling', rows: [0, 1, 2, 3, 4], packets: [{ id: 7, kind: 'wallnut' }],
+  }, signal));
+
+  assert.equal(result.action.col, 1);
+  assert.equal(result.action.packetId, 7);
+  for (const body of bodies) {
+    assert.deepEqual(body.response_format.json_schema.schema.properties.action.enum, ['roll', 'wait']);
+    assert.match(body.messages[0].content, /无需阳光/);
+    assert.equal(Object.hasOwn(body, 'max_tokens'), false);
+  }
+});
